@@ -1,7 +1,7 @@
 // Держит оболочку 2PAJ в памяти телефона, чтобы она открывалась без сети.
 // Данные (объекты, комментарии, фото) сюда не попадают — ими занимается сама страница.
-const SHELL = "2paj-shell-v1";
-const FILES = ["./", "manifest.webmanifest", "medeo.woff2", "logo_dark.png", "logo_light.png", "icon-192.png",
+const SHELL = "2paj-shell-v2";
+const FILES = ["./", "manifest.webmanifest", "medeo.woff2", "logo_dark.png", "logo_light.png", "salers_dark.png", "salers_light.png", "icon-192.png",
   "sec_ps_dark.png", "sec_ps_light.png", "sec_os_dark.png", "sec_os_light.png",
   "sec_kts_dark.png", "sec_kts_light.png", "sec_vn_dark.png", "sec_vn_light.png"];
 

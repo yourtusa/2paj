@@ -29,15 +29,16 @@
   [hidden] { display: none !important; }
   button, input, textarea { font: inherit; color: inherit; }
   button { background: none; border: 0; padding: 0; cursor: pointer; }
-  input, textarea { width: 100%; padding: 14px 16px; background: transparent; border: 1px solid var(--line); border-radius: 12px; outline: none; }
+  input, textarea { width: 100%; padding: 14px 16px; background: transparent; border: 1px solid var(--line); border-radius: 16px; outline: none; }
   input:focus, textarea:focus { border-color: var(--accent); }
   textarea { resize: none; line-height: 1.45; }
   label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
   svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
-  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); padding-top: env(safe-area-inset-top); }
+  /* Высота задана явно: у страницы, открытой с экрана «Домой», айфон иначе оставляет пустую полосу снизу. */
+  .screen { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); padding-top: env(safe-area-inset-top); }
   .scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .pad { padding: 0 20px; }
-  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px; border-radius: 14px;
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px; border-radius: 22px;
     background: var(--accent); color: var(--on-accent); font-weight: 600; }
   .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
   .btn:disabled { opacity: .5; }
@@ -57,7 +58,7 @@
   .top h1 { margin: 0 0 12px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
   .search { position: relative; }
   .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 20px; height: 20px; }
-  .search input { padding-left: 44px; background: var(--surface); border-color: transparent; border-radius: 14px; }
+  .search input { padding-left: 44px; background: var(--surface); border-color: transparent; border-radius: 18px; }
   .pills { display: flex; gap: 8px; overflow-x: auto; padding: 12px 20px 10px; scrollbar-width: none; }
   .pills::-webkit-scrollbar { display: none; }
   .pill { flex: none; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 500; white-space: nowrap; }
@@ -72,7 +73,7 @@
   .sec.big i { width: 30px; height: 30px; }
   .sec span { font-size: 12px; color: var(--muted); }
   .empty { padding: 40px 24px; text-align: center; color: var(--muted); }
-  .tabs { display: flex; border-top: 1px solid var(--line); background: var(--bg); padding-bottom: env(safe-area-inset-bottom); }
+  .tabs { display: flex; border-top: 1px solid var(--line); background: var(--bg); padding-bottom: max(4px, calc(env(safe-area-inset-bottom) - 12px)); }
   .tabs button { flex: 1; padding: 10px 0 8px; display: grid; justify-items: center; gap: 2px; font-size: 12px; color: var(--muted); }
   .tabs button.on { color: var(--text); }
 
@@ -87,7 +88,7 @@
   .block h3 { margin: 0 0 10px; font-size: 14px; font-weight: 500; color: var(--muted); }
   .block p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; letter-spacing: .01em; }
   .schemes { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; }
-  .schemes img, .schemes .ph { flex: none; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--surface); scroll-snap-align: center; }
+  .schemes img, .schemes .ph { flex: none; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; background: var(--surface); scroll-snap-align: center; }
   .note { display: flex; gap: 12px; padding: 10px 0; align-items: flex-start; }
   .avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
   .note .body { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -102,12 +103,12 @@
   .attached img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; display: block; }
   .attached button { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; }
   .attached svg { width: 16px; height: 16px; }
-  .foot { padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
-  .menu { position: fixed; z-index: 30; min-width: 180px; background: var(--raised); border-radius: 14px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
-  .menu button { display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px; }
+  .foot { padding: 12px 20px max(14px, env(safe-area-inset-bottom)); }
+  .menu { position: fixed; z-index: 30; min-width: 180px; background: var(--raised); border-radius: 20px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .menu button { display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; }
   .menu .danger, .danger { color: var(--danger); }
   .veil { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; }
-  .sheet { width: 100%; background: var(--surface); border-radius: 22px 22px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+  .sheet { width: 100%; background: var(--surface); border-radius: 28px 28px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
   .sheet h3 { margin: 0; font-size: 20px; }
   .two { display: flex; gap: 10px; }
   #viewer { z-index: 40; background: #000; padding-top: 0; }
@@ -120,7 +121,7 @@
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
   /* Настройки */
-  .card { background: var(--surface); border-radius: 20px; padding: 18px 18px 20px; }
+  .card { background: var(--surface); border-radius: 26px; padding: 18px 18px 20px; }
   .card .line { display: flex; align-items: center; gap: 8px; }
   .card .hello { flex: 1; font-size: 22px; font-weight: 700; }
   .card .login { font-size: 13px; color: var(--muted); }
@@ -128,12 +129,15 @@
   .card .who { margin-top: 6px; color: var(--muted); }
   .card .who div { color: var(--text); }
   .themes { display: flex; gap: 8px; padding: 6px; }
-  .themes button { flex: 1; padding: 14px 10px; border-radius: 12px; border: 1px solid var(--line); text-align: center; }
+  .themes button { flex: 1; padding: 14px 10px; border-radius: 14px; border: 1px solid var(--line); text-align: center; }
   .themes button.on { border-color: var(--accent); font-weight: 600; }
   .about { margin-top: 28px; display: grid; gap: 10px; }
-  .install { margin-top: 16px; font-size: 14px; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; padding: 14px 16px; }
+  .salers { width: 230px; max-width: 70%; aspect-ratio: 1100 / 388; margin-top: 8px; background: url(salers_dark.png) left center / contain no-repeat; }
+  :root[data-theme=light] .salers { background-image: url(salers_light.png); }
+  .card .group { margin-top: 12px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .install { margin-top: 16px; font-size: 14px; color: var(--muted); border: 1px dashed var(--line); border-radius: 20px; padding: 14px 16px; }
   #toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; background: var(--accent); color: var(--on-accent);
-    padding: 12px 18px; border-radius: 14px; font-size: 14.5px; max-width: calc(100% - 40px); text-align: center; }
+    padding: 12px 18px; border-radius: 18px; font-size: 14.5px; max-width: calc(100% - 40px); text-align: center; }
   @media (min-width: 700px) { .screen { max-width: 560px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); } }
 </style>
 </head>
@@ -192,6 +196,7 @@
     <div class="install" id="install-hint" hidden>Чтобы 2PAJ открывался как обычное приложение: нажмите «Поделиться» внизу Safari и выберите «На экран „Домой“».</div>
     <div class="about">
       <div class="logo" role="img" aria-label="2PAJ"></div>
+      <div class="salers" role="img" aria-label="Охранное агентство «Салерс»"></div>
       <div class="muted" id="sync-info"></div>
       <button class="btn ghost" id="sync-now">Обновить данные</button>
       <div class="muted" style="font-size:13px">2PAJ · веб-версия</div>
@@ -414,6 +419,7 @@ async function loadProfile() {
   store.set("profile", profile);
   renderSettings();
   $("edit-btn").hidden = !profile.admin;
+  if (screen === "settings") loadShift();
 }
 const author = () => (profile.name || profile.crews.map((c) => "Экипаж " + c).join(", ") || (session ? session.email.split("@")[0] : "")).slice(0, 60);
 
@@ -450,7 +456,7 @@ $("login-form").addEventListener("submit", async (e) => {
 });
 async function signOut() {
   saveSession(null); store.set("profile", null); store.set("version", null); store.set("syncedAt", null);
-  profile = { name: "", crews: [], admin: false }; objects = []; byId = new Map(); current = null; shiftNames = null;
+  profile = { name: "", crews: [], admin: false }; objects = []; byId = new Map(); current = null; shiftNames = null; shiftAt = 0;
   await kv.clear();
   if ("caches" in window) caches.delete("2paj-files").catch(() => {});
   for (const u of blobUrls.values()) u.then((x) => URL.revokeObjectURL(x)).catch(() => {});
@@ -751,9 +757,12 @@ function parseCsv(text) {
   row.push(cell); rows.push(row);
   return rows;
 }
-/** Фамилии смены для экипажей этой учётной записи; null — график не про этот день или экипаж не найден. */
+/**
+ * Кто на смене: список [название группы, фамилии]. Экипажу — его группы, администратору
+ * (crews === null) — все группы из графика. null — график не про этот день.
+ */
 function readShift(text, now, crews) {
-  const rows = parseCsv(text), mine = new Set(crews.map(crewKey));
+  const rows = parseCsv(text), mine = crews && new Set(crews.map(crewKey));
   const head = rows.findIndex((r) => r.filter((c) => /гбр/i.test(c)).length >= 2);
   if (head < 0) return null;
   const day = new Date(now.getTime() - SHIFT_START_HOUR * 3600 * 1000);
@@ -764,13 +773,17 @@ function readShift(text, now, crews) {
   }
   const line = rows.slice(head + 1).find((r) => parseInt(r[0], 10) === day.getDate());
   if (!line) return null;
-  const names = [];
-  rows[head].forEach((title, i) => { if (i > 0 && mine.has(crewKey(title))) names.push(...(line[i] || "").split(/\n|\s{2,}/).map((x) => x.trim()).filter(Boolean)); });
-  return names;
+  const groups = [];
+  rows[head].forEach((title, i) => {
+    if (i === 0 || !crewKey(title) || (mine && !mine.has(crewKey(title)))) return;
+    const names = (line[i] || "").split(/\n|\s{2,}/).map((x) => x.trim()).filter(Boolean);
+    groups.push([title.replace(/гбр/i, "").replace(/\s+/g, " ").trim().toUpperCase(), names]);
+  });
+  return groups;
 }
 let shiftNames = null, shiftAt = 0;
 async function loadShift() {
-  if (!session || !profile.crews.length || Date.now() - shiftAt < 60000) return;
+  if (!session || (!profile.crews.length && !profile.admin) || Date.now() - shiftAt < 60000) return;
   shiftAt = Date.now();
   const csv = async () => {
     const ok = (t) => { if (/^\s*[<{]/.test(t)) throw new Error("not csv"); return t; };
@@ -783,7 +796,7 @@ async function loadShift() {
       return ok(await r.text());
     }
   };
-  try { shiftNames = readShift(await csv(), new Date(), profile.crews); } catch (e) { shiftNames = null; }
+  try { shiftNames = readShift(await csv(), new Date(), profile.crews.length ? profile.crews : null); } catch (e) { shiftNames = null; }
   renderSettings();
 }
 function greeting(h) { return h >= 5 && h <= 11 ? "Доброе утро" : h >= 12 && h <= 16 ? "Добрый день" : h >= 17 && h <= 22 ? "Добрый вечер" : "Доброй ночи"; }
@@ -793,7 +806,15 @@ function renderSettings() {
   $("who-login").textContent = session.email.split("@")[0];
   $("crew-name").textContent = profile.crews.length ? profile.crews.map((c) => "Экипаж " + c).join(", ") : (profile.admin ? "Администратор" : "");
   const box = $("shift"); box.replaceChildren();
-  if (shiftNames && shiftNames.length) box.append("На смене:", ...shiftNames.map((n) => el("div", { textContent: n })));
+  if (shiftNames && shiftNames.length) {
+    // Один свой экипаж — просто фамилии; несколько групп (администратор) — с названием каждой.
+    const many = shiftNames.length > 1 || !profile.crews.length;
+    box.append("На смене:");
+    for (const [crew, names] of shiftNames) {
+      if (many) box.append(el("div", { className: "group", textContent: "Экипаж " + crew }));
+      box.append(...(names.length ? names.map((n) => el("div", { textContent: n })) : [el("div", { className: "muted", textContent: "смена не указана", style: "color:var(--muted)" })]));
+    }
+  }
   const at = store.get("syncedAt");
   $("sync-info").textContent = `Объектов: ${objects.length}` + (at ? ` · сверено ${new Date(at).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}` : "");
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
