@@ -50,8 +50,8 @@
   /* Вход */
   #login { justify-content: center; }
   #login form { padding: 0 24px; display: grid; gap: 14px; max-width: 460px; width: 100%; margin: 0 auto; }
-  .logo { height: 44px; background: var(--text); -webkit-mask: var(--logo) left center / contain no-repeat; mask: var(--logo) left center / contain no-repeat; }
-  :root { --logo: url(logo_dark.png); }
+  .logo { height: 46px; width: auto; display: block; }
+  :root[data-theme=light] .on-dark, :root:not([data-theme=light]) .on-light { display: none !important; }
 
   /* Список */
   .top { padding: 14px 20px 10px; }
@@ -73,8 +73,12 @@
   .sec.big i { width: 30px; height: 30px; }
   .sec span { font-size: 12px; color: var(--muted); }
   .empty { padding: 40px 24px; text-align: center; color: var(--muted); }
-  .tabs { display: flex; border-top: 1px solid var(--line); background: var(--bg); padding-bottom: max(4px, calc(env(safe-area-inset-bottom) - 12px)); }
-  .tabs button { flex: 1; padding: 10px 0 8px; display: grid; justify-items: center; gap: 2px; font-size: 12px; color: var(--muted); }
+  .tabs { display: flex; border-top: 1px solid var(--line); background: var(--bg); padding-bottom: max(4px, calc(env(safe-area-inset-bottom) - 16px)); }
+  .tabs button { flex: 1; padding: 7px 0 3px; display: grid; justify-items: center; gap: 1px; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .tabs svg { width: 22px; height: 22px; }
+  /* С экрана «Домой» айфон считает высоту страницы без верхней полосы — берём полную высоту экрана. */
+  @media (display-mode: standalone) { .screen { height: 100vh; } }
+  html.standalone .screen { height: 100vh; }
   .tabs button.on { color: var(--text); }
 
   /* Карточка */
@@ -125,16 +129,23 @@
   .card .line { display: flex; align-items: center; gap: 8px; }
   .card .hello { flex: 1; font-size: 22px; font-weight: 700; }
   .card .login { font-size: 13px; color: var(--muted); }
-  .card .crew { margin-top: 10px; font-weight: 600; }
-  .card .who { margin-top: 6px; color: var(--muted); }
-  .card .who div { color: var(--text); }
+  .card .crew { margin-top: 2px; color: var(--muted); font-size: 15px; }
   .themes { display: flex; gap: 8px; padding: 6px; }
   .themes button { flex: 1; padding: 14px 10px; border-radius: 14px; border: 1px solid var(--line); text-align: center; }
   .themes button.on { border-color: var(--accent); font-weight: 600; }
   .about { margin-top: 28px; display: grid; gap: 10px; }
-  .salers { width: 230px; max-width: 70%; aspect-ratio: 1100 / 388; margin-top: 8px; background: url(salers_dark.png) left center / contain no-repeat; }
-  :root[data-theme=light] .salers { background-image: url(salers_light.png); }
-  .card .group { margin-top: 12px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .salers { width: 220px; max-width: 70%; height: auto; display: block; margin-top: 10px; }
+  .about { justify-items: center; text-align: center; }
+  .about .btn { margin-top: 6px; }
+  /* Кто на смене: плитка на каждую группу, фамилии — каждая со своей строки. */
+  .shift-head { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .shift-head::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #34c759; box-shadow: 0 0 0 4px rgba(52,199,89,.18); }
+  .crews { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .crews.one { grid-template-columns: 1fr; }
+  .crew-tile { background: var(--raised); border-radius: 18px; padding: 12px 14px 13px; min-width: 0; }
+  .crew-tile .t { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .crew-tile .n { font-weight: 600; font-size: 15.5px; line-height: 1.35; overflow-wrap: anywhere; }
+  .crew-tile .none { color: var(--muted); font-size: 14px; }
   .install { margin-top: 16px; font-size: 14px; color: var(--muted); border: 1px dashed var(--line); border-radius: 20px; padding: 14px 16px; }
   #toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; background: var(--accent); color: var(--on-accent);
     padding: 12px 18px; border-radius: 18px; font-size: 14.5px; max-width: calc(100% - 40px); text-align: center; }
@@ -160,7 +171,7 @@
 <!-- Вход -->
 <section id="login" class="screen" hidden>
   <form id="login-form" autocomplete="on">
-    <div class="logo" role="img" aria-label="2PAJ"></div>
+    <img class="logo on-dark" src="logo_dark.png" alt="2PAJ"><img class="logo on-light" src="logo_light.png" alt="2PAJ">
     <div class="muted">Войдите учётной записью экипажа</div>
     <div><label for="email">Логин</label><input id="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
     <div><label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" required></div>
@@ -195,8 +206,8 @@
     </div>
     <div class="install" id="install-hint" hidden>Чтобы 2PAJ открывался как обычное приложение: нажмите «Поделиться» внизу Safari и выберите «На экран „Домой“».</div>
     <div class="about">
-      <div class="logo" role="img" aria-label="2PAJ"></div>
-      <div class="salers" role="img" aria-label="Охранное агентство «Салерс»"></div>
+      <img class="logo on-dark" src="logo_dark.png" alt="2PAJ"><img class="logo on-light" src="logo_light.png" alt="2PAJ">
+      <img class="salers on-dark" src="salers_dark.png" alt="Охранное агентство «Салерс»"><img class="salers on-light" src="salers_light.png" alt="Охранное агентство «Салерс»">
       <div class="muted" id="sync-info"></div>
       <button class="btn ghost" id="sync-now">Обновить данные</button>
       <div class="muted" style="font-size:13px">2PAJ · веб-версия</div>
@@ -807,13 +818,13 @@ function renderSettings() {
   $("crew-name").textContent = profile.crews.length ? profile.crews.map((c) => "Экипаж " + c).join(", ") : (profile.admin ? "Администратор" : "");
   const box = $("shift"); box.replaceChildren();
   if (shiftNames && shiftNames.length) {
-    // Один свой экипаж — просто фамилии; несколько групп (администратор) — с названием каждой.
-    const many = shiftNames.length > 1 || !profile.crews.length;
-    box.append("На смене:");
+    const day = new Date(Date.now() - SHIFT_START_HOUR * 3600 * 1000).toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+    const grid = el("div", { className: "crews" + (shiftNames.length === 1 ? " one" : "") });
     for (const [crew, names] of shiftNames) {
-      if (many) box.append(el("div", { className: "group", textContent: "Экипаж " + crew }));
-      box.append(...(names.length ? names.map((n) => el("div", { textContent: n })) : [el("div", { className: "muted", textContent: "смена не указана", style: "color:var(--muted)" })]));
+      grid.append(el("div", { className: "crew-tile" }, el("div", { className: "t", textContent: crew }),
+        ...(names.length ? names.map((n) => el("div", { className: "n", textContent: n })) : [el("div", { className: "none", textContent: "смена не указана" })])));
     }
+    box.append(el("div", { className: "shift-head", textContent: "На смене · " + day }), grid);
   }
   const at = store.get("syncedAt");
   $("sync-info").textContent = `Объектов: ${objects.length}` + (at ? ` · сверено ${new Date(at).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}` : "");
@@ -823,7 +834,6 @@ function renderSettings() {
 function setTheme(t) {
   document.documentElement.dataset.theme = t; store.set("theme", t);
   document.querySelector("meta[name=theme-color]").content = t === "light" ? "#f5f5f7" : "#0b0b0c";
-  document.documentElement.style.setProperty("--logo", `url(logo_dark.png)`);
   renderList(); if (current && screen === "detail") openDetail(current.id, true);
 }
 $("account-menu").addEventListener("click", () => {
@@ -844,6 +854,7 @@ async function start() {
   refresh();
 }
 const refresh = () => { if (!session) return; sync().catch((e) => { if (!objects.length) renderList(); console.warn(e); }); loadProfile().catch(() => {}); };
+if (navigator.standalone) document.documentElement.classList.add("standalone");
 document.documentElement.dataset.theme = store.get("theme", "dark") === "light" ? "light" : "dark";
 document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f5f5f7" : "#0b0b0c";
 if (session) start(); else show("login");
