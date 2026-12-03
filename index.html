@@ -34,8 +34,7 @@
   textarea { resize: none; line-height: 1.45; }
   label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
   svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
-  /* Высота задана явно: у страницы, открытой с экрана «Домой», айфон иначе оставляет пустую полосу снизу. */
-  .screen { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); padding-top: env(safe-area-inset-top); }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); padding-top: env(safe-area-inset-top); }
   .scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .pad { padding: 0 20px; }
   .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px; border-radius: 22px;
@@ -76,9 +75,12 @@
   .tabs { display: flex; border-top: 1px solid var(--line); background: var(--bg); padding-bottom: max(4px, calc(env(safe-area-inset-bottom) - 16px)); }
   .tabs button { flex: 1; padding: 7px 0 3px; display: grid; justify-items: center; gap: 1px; font-size: 10.5px; font-weight: 500; color: var(--muted); }
   .tabs svg { width: 22px; height: 22px; }
-  /* С экрана «Домой» айфон считает высоту страницы без верхней полосы — берём полную высоту экрана. */
-  @media (display-mode: standalone) { .screen { height: 100vh; } }
-  html.standalone .screen { height: 100vh; }
+  /* Страница с экрана «Домой»: айфон отдаёт ей область короче экрана на высоту верхней полосы.
+     Приём с высотой документа заставляет его отдать экран целиком. */
+  html.standalone { height: auto; min-height: calc(100% + env(safe-area-inset-top)); }
+  /* Если айфон всё же оставил полосу снизу, свой отступ под «полоску Домой» уже не нужен. */
+  html.short .tabs { padding-bottom: 2px; }
+  html.short .foot { padding-bottom: 12px; }
   .tabs button.on { color: var(--text); }
 
   /* Карточка */
@@ -854,7 +856,11 @@ async function start() {
   refresh();
 }
 const refresh = () => { if (!session) return; sync().catch((e) => { if (!objects.length) renderList(); console.warn(e); }); loadProfile().catch(() => {}); };
-if (navigator.standalone) document.documentElement.classList.add("standalone");
+if (navigator.standalone) {
+  document.documentElement.classList.add("standalone");
+  const measure = () => document.documentElement.classList.toggle("short", screen.height > screen.width && innerHeight > innerWidth && screen.height - innerHeight > 30);
+  measure(); setTimeout(measure, 300); setTimeout(measure, 1500); addEventListener("resize", measure);
+}
 document.documentElement.dataset.theme = store.get("theme", "dark") === "light" ? "light" : "dark";
 document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f5f5f7" : "#0b0b0c";
 if (session) start(); else show("login");
