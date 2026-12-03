@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2PAJ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="2PAJ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  @font-face { font-family: "Medeo Sans"; font-weight: 100 900; font-display: swap; src: url(medeo.woff2) format("woff2"); }
+  :root {
+    --bg: #0b0b0c; --surface: #141416; --raised: #1c1c1f; --line: #29292e; --text: #f2f2f3; --muted: #9a9aa1;
+    --accent: #f2f2f3; --on-accent: #0b0b0c; --danger: #ff7b72; color-scheme: dark;
+  }
+  :root[data-theme=light] {
+    --bg: #f5f5f7; --surface: #ffffff; --raised: #ececf0; --line: #dcdce2; --text: #111113; --muted: #6b6b73;
+    --accent: #111113; --on-accent: #ffffff; --danger: #c62828; color-scheme: light;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overscroll-behavior-y: none; }
+  body { font: 16px/1.45 "Medeo Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; }
+  input, textarea { width: 100%; padding: 14px 16px; background: transparent; border: 1px solid var(--line); border-radius: 12px; outline: none; }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: none; line-height: 1.45; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); padding-top: env(safe-area-inset-top); }
+  .scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .pad { padding: 0 20px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px; border-radius: 14px;
+    background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn:disabled { opacity: .5; }
+  .icon-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--muted); }
+  .icon-btn.strong { color: var(--text); }
+  .muted { color: var(--muted); }
+  .error { color: var(--danger); font-size: 14px; min-height: 20px; }
+
+  /* Вход */
+  #login { justify-content: center; }
+  #login form { padding: 0 24px; display: grid; gap: 14px; max-width: 460px; width: 100%; margin: 0 auto; }
+  .logo { height: 44px; background: var(--text); -webkit-mask: var(--logo) left center / contain no-repeat; mask: var(--logo) left center / contain no-repeat; }
+  :root { --logo: url(logo_dark.png); }
+
+  /* Список */
+  .top { padding: 14px 20px 10px; }
+  .top h1 { margin: 0 0 12px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .search { position: relative; }
+  .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 20px; height: 20px; }
+  .search input { padding-left: 44px; background: var(--surface); border-color: transparent; border-radius: 14px; }
+  .pills { display: flex; gap: 8px; overflow-x: auto; padding: 12px 20px 10px; scrollbar-width: none; }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill { flex: none; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .pill.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
+  .row .num { font-weight: 700; font-size: 18px; min-width: 56px; }
+  .row .body { flex: 1; min-width: 0; }
+  .row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .addr { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sec { display: flex; gap: 6px; align-items: center; flex: none; }
+  .sec i { width: 22px; height: 22px; background: center / contain no-repeat; display: block; }
+  .sec.big i { width: 30px; height: 30px; }
+  .sec span { font-size: 12px; color: var(--muted); }
+  .empty { padding: 40px 24px; text-align: center; color: var(--muted); }
+  .tabs { display: flex; border-top: 1px solid var(--line); background: var(--bg); padding-bottom: env(safe-area-inset-bottom); }
+  .tabs button { flex: 1; padding: 10px 0 8px; display: grid; justify-items: center; gap: 2px; font-size: 12px; color: var(--muted); }
+  .tabs button.on { color: var(--text); }
+
+  /* Карточка */
+  .bar { display: flex; align-items: center; padding: 4px 8px; gap: 2px; }
+  .bar .title { flex: 1; font-size: 20px; font-weight: 600; padding-left: 6px; }
+  .bar .grow { flex: 1; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .head h2 { margin: 0; font-size: 36px; font-weight: 700; letter-spacing: -.02em; }
+  .oname { font-size: 21px; margin: 6px 0 18px; }
+  .block { border-top: 1px solid var(--line); padding: 18px 0; }
+  .block h3 { margin: 0 0 10px; font-size: 14px; font-weight: 500; color: var(--muted); }
+  .block p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; letter-spacing: .01em; }
+  .schemes { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .schemes img, .schemes .ph { flex: none; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--surface); scroll-snap-align: center; }
+  .note { display: flex; gap: 12px; padding: 10px 0; align-items: flex-start; }
+  .avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+  .note .body { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .note b { font-weight: 600; }
+  .note img { display: block; margin-top: 8px; max-width: 100%; max-height: 320px; border-radius: 12px; }
+  .note .when { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .composer { display: flex; gap: 12px; align-items: flex-end; padding: 10px 0 20px; }
+  .composer .field { flex: 1; display: flex; align-items: flex-end; border: 1px solid var(--line); border-radius: 24px; padding: 2px 6px 2px 16px; }
+  .composer textarea { border: 0; padding: 10px 0; max-height: 120px; }
+  .composer .icon-btn { width: 40px; height: 40px; }
+  .attached { position: relative; width: 84px; margin: 4px 0 0 48px; }
+  .attached img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; display: block; }
+  .attached button { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; }
+  .attached svg { width: 16px; height: 16px; }
+  .foot { padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
+  .menu { position: fixed; z-index: 30; min-width: 180px; background: var(--raised); border-radius: 14px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .menu button { display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px; }
+  .menu .danger, .danger { color: var(--danger); }
+  .veil { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; }
+  .sheet { width: 100%; background: var(--surface); border-radius: 22px 22px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+  .sheet h3 { margin: 0; font-size: 20px; }
+  .two { display: flex; gap: 10px; }
+  #viewer { z-index: 40; background: #000; padding-top: 0; }
+  #viewer .scroll { display: flex; align-items: center; justify-content: center; overflow: auto; touch-action: pinch-zoom pan-x pan-y; }
+  #viewer img { max-width: 100%; max-height: 100%; }
+  #viewer .icon-btn { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: 8px; color: #fff; background: rgba(0,0,0,.5); z-index: 1; }
+
+  /* Правка */
+  .form { display: grid; gap: 14px; padding: 6px 20px 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Настройки */
+  .card { background: var(--surface); border-radius: 20px; padding: 18px 18px 20px; }
+  .card .line { display: flex; align-items: center; gap: 8px; }
+  .card .hello { flex: 1; font-size: 22px; font-weight: 700; }
+  .card .login { font-size: 13px; color: var(--muted); }
+  .card .crew { margin-top: 10px; font-weight: 600; }
+  .card .who { margin-top: 6px; color: var(--muted); }
+  .card .who div { color: var(--text); }
+  .themes { display: flex; gap: 8px; padding: 6px; }
+  .themes button { flex: 1; padding: 14px 10px; border-radius: 12px; border: 1px solid var(--line); text-align: center; }
+  .themes button.on { border-color: var(--accent); font-weight: 600; }
+  .about { margin-top: 28px; display: grid; gap: 10px; }
+  .install { margin-top: 16px; font-size: 14px; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; padding: 14px 16px; }
+  #toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; background: var(--accent); color: var(--on-accent);
+    padding: 12px 18px; border-radius: 14px; font-size: 14.5px; max-width: calc(100% - 40px); text-align: center; }
+  @media (min-width: 700px) { .screen { max-width: 560px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16a6.47 6.47 0 0 0 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3zm0 4h2v-2H3zm0-8h2V7H3zm4 4h14v-2H7zm0 4h14v-2H7zM7 7v2h14V7z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54a7.4 7.4 0 0 0-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7.4 7.4 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="m12.36 6 .4 2H18v6h-3.36l-.4-2H7V6zM14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4m0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4m0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m20.5 3-.16.03L15 5.1 9 3 3.36 4.9a.5.5 0 0 0-.36.48V20.5a.5.5 0 0 0 .5.5l.16-.03L9 18.9l6 2.1 5.64-1.9a.5.5 0 0 0 .36-.48V3.5a.5.5 0 0 0-.5-.5M15 19l-6-2.11V5l6 2.11z"/></symbol>
+</svg>
+
+<!-- Вход -->
+<section id="login" class="screen" hidden>
+  <form id="login-form" autocomplete="on">
+    <div class="logo" role="img" aria-label="2PAJ"></div>
+    <div class="muted">Войдите учётной записью экипажа</div>
+    <div><label for="email">Логин</label><input id="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div><label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <div class="error" id="login-error"></div>
+    <button class="btn" id="login-btn">Войти</button>
+  </form>
+</section>
+
+<!-- Объекты -->
+<section id="objects" class="screen" hidden>
+  <div class="top">
+    <h1>Объекты</h1>
+    <div class="search"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Номер, название или адрес" autocomplete="off" enterkeyhint="search"></div>
+  </div>
+  <div class="pills" id="sections"></div>
+  <div class="scroll" id="list"></div>
+  <nav class="tabs">
+    <button class="on" data-tab="objects"><svg><use href="#i-list"/></svg>Объекты</button>
+    <button data-tab="settings"><svg><use href="#i-settings"/></svg>Настройки</button>
+  </nav>
+</section>
+
+<!-- Настройки -->
+<section id="settings" class="screen" hidden>
+  <div class="top"><h1>Настройки</h1></div>
+  <div class="scroll pad">
+    <div class="card">
+      <div class="line"><div class="hello" id="hello"></div><span class="login" id="who-login"></span>
+        <button class="icon-btn" id="account-menu" aria-label="Учётная запись и оформление"><svg><use href="#i-more"/></svg></button></div>
+      <div class="crew" id="crew-name"></div>
+      <div class="who" id="shift"></div>
+    </div>
+    <div class="install" id="install-hint" hidden>Чтобы 2PAJ открывался как обычное приложение: нажмите «Поделиться» внизу Safari и выберите «На экран „Домой“».</div>
+    <div class="about">
+      <div class="logo" role="img" aria-label="2PAJ"></div>
+      <div class="muted" id="sync-info"></div>
+      <button class="btn ghost" id="sync-now">Обновить данные</button>
+      <div class="muted" style="font-size:13px">2PAJ · веб-версия</div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="objects"><svg><use href="#i-list"/></svg>Объекты</button>
+    <button class="on" data-tab="settings"><svg><use href="#i-settings"/></svg>Настройки</button>
+  </nav>
+</section>
+
+<!-- Карточка -->
+<section id="detail" class="screen" hidden>
+  <div class="bar">
+    <button class="icon-btn strong" data-back aria-label="Назад"><svg><use href="#i-back"/></svg></button>
+    <span class="grow"></span>
+    <button class="icon-btn" id="edit-btn" aria-label="Изменить карточку" hidden><svg><use href="#i-edit"/></svg></button>
+    <button class="icon-btn" id="flag-btn" aria-label="Сообщить об ошибке"><svg><use href="#i-flag"/></svg></button>
+  </div>
+  <div class="scroll pad" id="detail-body"></div>
+  <div class="foot" id="dgis-foot" hidden><a class="btn" id="dgis" target="_blank" rel="noopener" style="text-decoration:none"><svg><use href="#i-map"/></svg>Открыть в 2ГИС</a></div>
+</section>
+
+<!-- Правка карточки (администратор) -->
+<section id="edit" class="screen" hidden>
+  <div class="bar"><button class="icon-btn strong" data-back aria-label="Назад"><svg><use href="#i-back"/></svg></button><div class="title">Изменить карточку</div></div>
+  <div class="scroll">
+    <form class="form" id="edit-form">
+      <div><label for="e-number">Номер объекта</label><input id="e-number" maxlength="20"></div>
+      <div><label for="e-name">Наименование</label><textarea id="e-name" rows="2" maxlength="300"></textarea></div>
+      <div><label for="e-address">Адрес</label><textarea id="e-address" rows="2" maxlength="300"></textarea></div>
+      <div><label>Виды охраны</label><div class="chips" id="e-types"></div></div>
+      <div><label for="e-description">Описание объекта</label><textarea id="e-description" rows="6" maxlength="5000"></textarea></div>
+      <div><label for="e-dgis">Ссылка 2ГИС (необязательно)</label><input id="e-dgis" inputmode="url" maxlength="500" autocapitalize="none"></div>
+      <div class="muted" style="font-size:13px">Схемы объекта и сектор меняются на сайте.</div>
+      <div class="error" id="edit-error"></div>
+    </form>
+  </div>
+  <div class="foot two"><button class="btn ghost" data-back type="button">Отмена</button><button class="btn" id="edit-save" type="button">Сохранить</button></div>
+</section>
+
+<section id="viewer" class="screen" hidden>
+  <button class="icon-btn" id="viewer-close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+  <div class="scroll"><img id="viewer-img" alt=""></div>
+</section>
+
+<div id="layer"></div>
+<div id="toast" hidden></div>
+<input id="camera" type="file" accept="image/*" capture="environment" hidden>
+
+<script>
+"use strict";
+// Веб-версия 2PAJ для айфонов: тот же справочник объектов, комментарии с фото, флажок администратору,
+// правка карточек администраторами. Работает с тем же сервером, что приложение и сайт; права проверяет сервер.
+const CFG = Object.assign({
+  url: "https://xtsmlxmxqjytmrhmaaqw.supabase.co",
+  key: "sb_publishable_N9WNZ0YgKP_sWGMX45VseA_TxHRnPGd",
+  fn: "hyper-processor",
+}, window.GBR_CONFIG || {});
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  for (const c of children) if (c != null) node.append(c);
+  return node;
+};
+const icon = (name) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.innerHTML = `<use href="#i-${name}"/>`; return s; };
+const iconBtn = (name, label, cls = "") => { const b = el("button", { className: "icon-btn " + cls, type: "button" }, icon(name)); b.setAttribute("aria-label", label); return b; };
+const norm = (t) => String(t || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+const uuid = () => crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+const store = {
+  get(k, d = null) { try { const v = localStorage.getItem("2paj." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { v == null ? localStorage.removeItem("2paj." + k) : localStorage.setItem("2paj." + k, JSON.stringify(v)); } catch (e) {} },
+};
+let toastTimer = 0;
+function toast(text) { const t = $("toast"); t.textContent = text; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200); }
+const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { console.error(e); toast(e.message || "Не получилось"); } };
+
+// ───────────── Большие данные (список объектов) — в базе браузера, чтобы открывались без сети ─────────────
+const idb = new Promise((resolve) => {
+  try {
+    const r = indexedDB.open("2paj", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => resolve(r.result); r.onerror = () => resolve(null);
+  } catch (e) { resolve(null); }
+});
+const kv = {
+  async get(k) { const db = await idb; if (!db) return null; return new Promise((res) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result ?? null); q.onerror = () => res(null); }); },
+  async set(k, v) { const db = await idb; if (!db) return; return new Promise((res) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = res; t.onerror = res; }); },
+  async clear() { const db = await idb; if (!db) return; return new Promise((res) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").clear(); t.oncomplete = res; t.onerror = res; }); },
+};
+
+// ───────────── Сеанс и запросы ─────────────
+let session = store.get("session");
+const saveSession = (s) => { session = s; store.set("session", s); };
+
+async function authRequest(grant, body) {
+  let r;
+  try {
+    r = await fetch(`${CFG.url}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: CFG.key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch (e) { throw Object.assign(new Error("Нет связи с сервером"), { offline: true }); }
+  if (!r.ok) throw Object.assign(new Error("auth"), { status: r.status });
+  const d = await r.json();
+  saveSession({ access: d.access_token, refresh: d.refresh_token, expires: Date.now() + (d.expires_in || 3600) * 1000, uid: d.user.id, email: d.user.email });
+}
+let refreshing = null;
+async function freshToken(force) {
+  if (!session) throw Object.assign(new Error("Войдите в учётную запись"), { status: 401 });
+  if (force || session.expires - Date.now() < 60000) {
+    refreshing = refreshing || authRequest("refresh_token", { refresh_token: session.refresh }).finally(() => { refreshing = null; });
+    await refreshing;
+  }
+  return session.access;
+}
+async function api(path, opts = {}, retry = true) {
+  let token;
+  try { token = await freshToken(false); }
+  catch (e) { if (e.offline) throw e; signOut(); throw new Error("Сеанс закончился — войдите заново"); }
+  let r;
+  try { r = await fetch(CFG.url + path, { ...opts, headers: { apikey: CFG.key, Authorization: `Bearer ${token}`, ...(opts.headers || {}) } }); }
+  catch (e) { throw Object.assign(new Error("Нет связи с сервером"), { offline: true }); }
+  if (r.status === 401 && retry) {
+    try { await freshToken(true); } catch (e) { if (e.offline) throw e; signOut(); throw new Error("Сеанс закончился — войдите заново"); }
+    return api(path, opts, false);
+  }
+  if (!r.ok) {
+    let detail = "";
+    try { const j = await r.clone().json(); detail = j.message || j.error || ""; } catch (e) {}
+    const text = r.status === 403 || /row-level security|permission denied/i.test(detail) ? "Недостаточно прав для этой операции" : `Ошибка сервера (${r.status})`;
+    throw Object.assign(new Error(text), { status: r.status });
+  }
+  return r;
+}
+const jsonHeaders = { "Content-Type": "application/json" };
+const qs = (p) => new URLSearchParams(p).toString();
+const select = async (table, params) => (await api(`/rest/v1/${table}?${qs(params)}`)).json();
+async function selectAll(table, params) {
+  const rows = [];
+  for (;;) {
+    const page = await select(table, { ...params, limit: 1000, offset: rows.length });
+    rows.push(...page);
+    if (page.length < 1000) return rows;
+  }
+}
+const filePath = (name) => name.split("/").map(encodeURIComponent).join("/");
+
+// Картинки из закрытого хранилища: просмотренные остаются в памяти браузера и открываются без сети.
+const blobUrls = new Map();
+function fileUrl(bucket, name) {
+  const key = bucket + "/" + name;
+  if (!blobUrls.has(key)) {
+    const cacheKey = `./__files/${bucket}/${filePath(name)}`;
+    const load = (async () => {
+      const cache = "caches" in window ? await caches.open("2paj-files").catch(() => null) : null;
+      let hit = cache && await cache.match(cacheKey);
+      if (!hit) {
+        const r = await api(`/storage/v1/object/authenticated/${bucket}/${filePath(name)}`);
+        if (cache) { await cache.put(cacheKey, r.clone()).catch(() => {}); }
+        hit = r;
+      }
+      return URL.createObjectURL(await hit.blob());
+    })();
+    load.catch(() => blobUrls.delete(key));
+    blobUrls.set(key, load);
+  }
+  return blobUrls.get(key);
+}
+
+// ───────────── Состояние ─────────────
+let objects = [], sections = [], byId = new Map();
+let profile = store.get("profile", { name: "", crews: [], admin: false });
+let query = "", sectionFilter = null, shown = 0;
+const PAGE = 80;
+const SEC = { "пс": "ps", "ос": "os", "ктс": "kts", "видеонаблюдение": "vn", "вн": "vn" };
+const COMMON_TYPES = ["ОС", "ПС", "КТС", "Видеонаблюдение"];
+const stripZeros = (n) => /^\d+$/.test(n) ? (n.replace(/^0+/, "") || "0") : n;
+const sortKey = (n) => { const m = /^\d{1,15}/.exec(String(n).trim()); return m ? Number(m[0]) : Infinity; };
+
+function index(rows, sects) {
+  const names = new Map(sects.map((s) => [s.id, s.name]));
+  objects = rows.map((o) => ({
+    ...o, section: names.get(o.section_id) || "",
+    search: norm(`${o.number} ${o.name} ${(o.security_types || []).join(" ")} ${o.address}`),
+  })).sort((a, b) => sortKey(a.number) - sortKey(b.number) || String(a.number).localeCompare(String(b.number)));
+  sections = sects;
+  byId = new Map(objects.map((o) => [o.id, o]));
+}
+
+let syncing = null;
+/** Сверка с сервером: одно число-версия, и список скачивается, только если она изменилась. */
+function sync(force = false) {
+  syncing = syncing || (async () => {
+    const version = (await select("sync_state", { select: "version" }))[0]?.version ?? 0;
+    if (force || version !== store.get("version") || !objects.length) {
+      const [sects, rows] = await Promise.all([
+        selectAll("sections", { select: "id,name,sort", order: "sort,name" }),
+        selectAll("objects", { select: "id,number,name,section_id,security_types,address,description,photos,dgis_url,lat,lon", active: "eq.true", order: "id" }),
+      ]);
+      index(rows, sects);
+      await kv.set("data", { rows, sects });
+      store.set("version", version);
+      renderSections(); renderList();
+      // Открытую карточку обновляем, только если в ней сейчас не пишут комментарий.
+      if (current && screen === "detail" && !document.querySelector(".composer textarea")?.value && !draftPhoto) openDetail(current.id, true);
+    }
+    store.set("syncedAt", Date.now());
+    renderSettings();
+  })().finally(() => { syncing = null; });
+  return syncing;
+}
+
+async function loadProfile() {
+  const [rows, admin] = await Promise.all([
+    select("profiles", { select: "display_name,crew_ids", user_id: "eq." + session.uid }).catch((e) => { if (e.offline) throw e; return []; }),
+    select("admins", { select: "user_id", user_id: "eq." + session.uid }).catch((e) => { if (e.offline) throw e; return []; }),
+  ]);
+  const ids = rows[0]?.crew_ids || [];
+  const crews = ids.length ? (await selectAll("crews", { select: "id,name", order: "sort,name" }).catch(() => [])).filter((c) => ids.includes(c.id)).map((c) => c.name) : [];
+  profile = { name: rows[0]?.display_name || "", crews, admin: admin.length > 0 };
+  store.set("profile", profile);
+  renderSettings();
+  $("edit-btn").hidden = !profile.admin;
+}
+const author = () => (profile.name || profile.crews.map((c) => "Экипаж " + c).join(", ") || (session ? session.email.split("@")[0] : "")).slice(0, 60);
+
+// ───────────── Экраны ─────────────
+const SCREENS = ["login", "objects", "settings", "detail", "edit"];
+let screen = "", current = null;
+function show(name) {
+  screen = name;
+  for (const s of SCREENS) $(s).hidden = s !== name;
+  $("layer").replaceChildren();
+}
+document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { show(b.dataset.tab); if (b.dataset.tab === "settings") { renderSettings(); loadShift(); } }));
+document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => history.back()));
+let skipPop = false;
+window.addEventListener("popstate", () => {
+  if (skipPop) { skipPop = false; return; }
+  if (!session) return show("login");
+  if (!$("viewer").hidden) { $("viewer").hidden = true; return; }
+  if (screen === "edit") show("detail"); else { current = null; show("objects"); }
+});
+const push = (state) => history.pushState(state, "");
+
+// ───────────── Вход ─────────────
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("login-error").textContent = ""; $("login-btn").disabled = true;
+  try {
+    await authRequest("password", { email: $("email").value.trim(), password: $("password").value });
+    $("password").value = "";
+    await start();
+  } catch (err) {
+    $("login-error").textContent = err.offline ? err.message : err.status === 400 ? "Неверный логин или пароль" : "Не удалось войти — попробуйте ещё раз";
+  } finally { $("login-btn").disabled = false; }
+});
+async function signOut() {
+  saveSession(null); store.set("profile", null); store.set("version", null); store.set("syncedAt", null);
+  profile = { name: "", crews: [], admin: false }; objects = []; byId = new Map(); current = null; shiftNames = null;
+  await kv.clear();
+  if ("caches" in window) caches.delete("2paj-files").catch(() => {});
+  for (const u of blobUrls.values()) u.then((x) => URL.revokeObjectURL(x)).catch(() => {});
+  blobUrls.clear();
+  show("login");
+}
+
+// ───────────── Список ─────────────
+function secIcons(types, big) {
+  const box = el("div", { className: "sec" + (big ? " big" : "") });
+  const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  const seen = new Set(); let other = 0;
+  for (const t of types || []) {
+    const k = SEC[norm(t)];
+    if (!k) { other++; continue; }
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const i = el("i", { title: t }); i.style.backgroundImage = `url(sec_${k}_${theme}.png)`; i.setAttribute("role", "img"); i.setAttribute("aria-label", t);
+    box.append(i);
+  }
+  if (other) box.append(el("span", { textContent: big ? (types.filter((t) => !SEC[norm(t)]).join(", ")) : "+" + other }));
+  return box;
+}
+function filtered() {
+  const base = sectionFilter == null ? objects : objects.filter((o) => o.section === sectionFilter);
+  const q = norm(query).split(" ").map(stripZeros).join(" ");
+  if (!q) return base;
+  const tokens = q.split(" ");
+  const hit = base.filter((o) => tokens.every((t) => o.search.includes(t)));
+  if (tokens.length !== 1) return hit;
+  const rank = (o) => { const n = norm(o.number); return n === q ? 0 : n.startsWith(q) ? 1 : 2; };
+  return hit.map((o, i) => [rank(o), i, o]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
+}
+let found = [];
+function renderList() {
+  found = filtered(); shown = 0;
+  $("list").replaceChildren();
+  $("list").scrollTop = 0;
+  if (!found.length) {
+    $("list").append(el("div", { className: "empty", textContent: objects.length ? "Ничего не найдено" : (navigator.onLine === false ? "Нет связи — список загрузится, когда появится интернет" : "Загружаю объекты…") }));
+    return;
+  }
+  more();
+}
+function more() {
+  const part = found.slice(shown, shown + PAGE);
+  shown += part.length;
+  $("list").append(...part.map((o) => {
+    const row = el("button", { className: "row", type: "button" },
+      el("div", { className: "num", textContent: o.number }),
+      el("div", { className: "body" }, el("div", { className: "name", textContent: o.name }), el("div", { className: "addr", textContent: o.address })),
+      secIcons(o.security_types, false));
+    row.addEventListener("click", () => { push({ id: o.id }); openDetail(o.id); });
+    return row;
+  }));
+}
+$("list").addEventListener("scroll", () => { const l = $("list"); if (shown < found.length && l.scrollTop + l.clientHeight > l.scrollHeight - 600) more(); });
+$("q").addEventListener("input", () => { query = $("q").value; renderList(); });
+function renderSections() {
+  const names = sections.map((s) => s.name);
+  if (sectionFilter != null && !names.includes(sectionFilter)) sectionFilter = null;
+  const pill = (label, value) => {
+    const b = el("button", { className: "pill" + (sectionFilter === value ? " on" : ""), type: "button", textContent: label });
+    b.addEventListener("click", () => { sectionFilter = value; renderSections(); renderList(); });
+    return b;
+  };
+  $("sections").replaceChildren(pill("Все", null), ...names.map((n) => pill(n, n)));
+}
+
+// ───────────── Карточка ─────────────
+function dgisLink(o) {
+  const u = (o.dgis_url || "").trim();
+  if (u) return u.includes("://") ? u : "https://" + u;
+  if (o.lat != null && o.lon != null) return `https://2gis.ru/geo/${o.lon},${o.lat}`;
+  return o.address && o.address.trim() ? "https://2gis.ru/search/" + encodeURIComponent(o.address) : null;
+}
+function timeAgo(ms) {
+  const min = Math.floor((Date.now() - ms) / 60000);
+  if (min < 1) return "только что";
+  if (min < 60) return `${min} мин`;
+  if (min < 1440) return `${Math.floor(min / 60)} ч`;
+  if (min < 10080) return `${Math.floor(min / 1440)} дн`;
+  if (min < 40320) return `${Math.floor(min / 10080)} нед`;
+  return new Date(ms).toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" });
+}
+const initials = (name) => (name.replace(/^экипаж\s+/i, "").trim()[0] || "?").toUpperCase();
+function openViewer(src) { $("viewer-img").src = src; $("viewer").hidden = false; push({ viewer: true }); }
+$("viewer-close").addEventListener("click", () => history.back());
+
+let notes = [], draftPhoto = null, onShot = null;
+$("camera").addEventListener("change", guard(async () => { const f = $("camera").files[0]; if (f && onShot) await onShot(f); }));
+function openDetail(id, keepScroll = false) {
+  const o = byId.get(id);
+  if (!o) { if (current && current.id === id) { current = null; show("objects"); } return; }
+  const same = current && current.id === id;
+  current = o;
+  if (!same) { notes = []; draftPhoto = null; }
+  const body = $("detail-body"), top = keepScroll ? body.scrollTop : 0;
+  const block = (title, ...content) => el("div", { className: "block" }, el("h3", { textContent: title }), ...content);
+  const schemes = el("div", { className: "schemes" });
+  for (const name of o.photos || []) {
+    const img = el("img", { alt: "Схема объекта", loading: "lazy" });
+    fileUrl("photos", name).then((u) => { img.src = u; img.addEventListener("click", () => openViewer(u)); }).catch(() => { img.replaceWith(el("div", { className: "ph empty", textContent: "Схема загрузится при подключении к интернету" })); });
+    schemes.append(img);
+  }
+  body.replaceChildren(
+    el("div", { className: "head" }, el("h2", { textContent: "№ " + o.number }), secIcons(o.security_types, true)),
+    el("div", { className: "oname", textContent: o.name }),
+    block("Адрес", el("p", { textContent: o.address || "—" })),
+    block("Описание объекта", el("p", { textContent: o.description || "—" })),
+    block("Дислокация", (o.photos || []).length ? schemes : el("div", { className: "muted", textContent: "Фото дислокации не добавлено" })),
+    block("Комментарии", el("div", { id: "notes" }), composer()),
+  );
+  const link = dgisLink(o);
+  $("dgis-foot").hidden = !link; if (link) $("dgis").href = link;
+  $("edit-btn").hidden = !profile.admin;
+  show("detail");
+  body.scrollTop = top;
+  renderNotes();
+  if (!same) loadNotes(o.id);
+}
+async function loadNotes(objectId) {
+  try {
+    const rows = await selectAll("notes", { select: "id,object_id,text,author,created_at,photo,user_id", object_id: "eq." + objectId, order: "created_at.desc,id" });
+    store.set("notes." + objectId, rows.slice(0, 50));
+    if (current && current.id === objectId) { notes = rows; renderNotes(); }
+  } catch (e) {
+    if (current && current.id === objectId) { notes = store.get("notes." + objectId, []); renderNotes(e.offline ? "Нет связи — показаны комментарии, загруженные раньше" : e.message); }
+  }
+}
+function renderNotes(problem) {
+  const box = $("notes"); if (!box) return;
+  box.replaceChildren();
+  if (problem) box.append(el("div", { className: "muted", textContent: problem, style: "font-size:13px;margin-bottom:6px" }));
+  if (!notes.length && !problem) box.append(el("div", { className: "muted", textContent: "Комментариев пока нет. Напишите или сфотографируйте, что важно знать экипажу: собака, код калитки, где ключи." }));
+  for (const n of notes) {
+    const text = el("div", { className: "body" }, el("b", { textContent: (n.author || "Экипаж") + " " }), n.text || "");
+    if (n.photo) {
+      const img = el("img", { alt: "Фото к комментарию" });
+      fileUrl("notes", n.photo).then((u) => { img.src = u; img.addEventListener("click", () => openViewer(u)); }).catch(() => img.remove());
+      text.append(img);
+    }
+    text.append(el("div", { className: "when", textContent: timeAgo(Number(n.created_at)) }));
+    const row = el("div", { className: "note" }, el("div", { className: "avatar", textContent: initials(n.author || "") }), text);
+    if (session && n.user_id === session.uid) {
+      const dots = iconBtn("more", "Действия с комментарием");
+      dots.addEventListener("click", () => menu(dots, [["Удалить", "danger", guard(async () => {
+        await api(`/rest/v1/notes?${qs({ id: "eq." + n.id })}`, { method: "DELETE" });
+        if (n.photo) api(`/storage/v1/object/notes`, { method: "DELETE", headers: jsonHeaders, body: JSON.stringify({ prefixes: [n.photo] }) }).catch(() => {});
+        notes = notes.filter((x) => x !== n); renderNotes(); toast("Комментарий удалён");
+      })]]));
+      row.append(dots);
+    }
+    box.append(row);
+  }
+}
+/** Уменьшает снимок до 1600 пикселей по длинной стороне — как приложение, чтобы не забивать сервер. */
+async function shrink(file) {
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file));
+  const k = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const c = el("canvas", { width: Math.round(bitmap.width * k), height: Math.round(bitmap.height * k) });
+  c.getContext("2d").drawImage(bitmap, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob((b) => b ? res(b) : rej(new Error("Не удалось обработать фото")), "image/jpeg", 0.82));
+}
+function composer() {
+  const input = el("textarea", { rows: 1, placeholder: "Добавьте комментарий…", maxLength: 2000 });
+  const cam = iconBtn("camera", "Сфотографировать"), send = iconBtn("send", "Отправить", "strong");
+  const attached = el("div", { className: "attached", hidden: true });
+  const fit = () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 120) + "px"; send.disabled = !input.value.trim() && !draftPhoto; send.style.opacity = send.disabled ? .35 : 1; };
+  const showPhoto = () => {
+    attached.hidden = !draftPhoto; attached.replaceChildren();
+    if (draftPhoto) {
+      const x = el("button", { type: "button" }, icon("close")); x.setAttribute("aria-label", "Убрать фото");
+      x.addEventListener("click", () => { draftPhoto = null; showPhoto(); });
+      attached.append(el("img", { src: URL.createObjectURL(draftPhoto), alt: "Фото к комментарию" }), x);
+    }
+    fit();
+  };
+  input.addEventListener("input", fit);
+  onShot = async (file) => { draftPhoto = await shrink(file); showPhoto(); };
+  cam.addEventListener("click", () => {
+    $("camera").value = "";
+    $("camera").click();
+  });
+  send.addEventListener("click", guard(async () => {
+    const text = input.value.trim();
+    if (!text && !draftPhoto) return;
+    send.disabled = true;
+    try {
+      const id = uuid(), objectId = current.id;
+      let photo = "";
+      if (draftPhoto) {
+        photo = id + ".jpg";
+        await api(`/storage/v1/object/notes/${photo}`, { method: "POST", headers: { "Content-Type": "image/jpeg", "x-upsert": "true" }, body: draftPhoto });
+      }
+      const row = { id, object_id: objectId, text, author: author(), created_at: Date.now() };
+      if (photo) row.photo = photo;
+      await api(`/rest/v1/notes`, { method: "POST", headers: { ...jsonHeaders, Prefer: "return=minimal" }, body: JSON.stringify(row) });
+      input.value = ""; draftPhoto = null; showPhoto();
+      if (current && current.id === objectId) { notes = [{ ...row, photo, user_id: session.uid }, ...notes]; renderNotes(); }
+    } catch (e) {
+      throw e.offline ? new Error("Нет связи — комментарий не отправлен, текст сохранён в поле") : e;
+    } finally { fit(); }
+  }));
+  setTimeout(() => { showPhoto(); }, 0);
+  return el("div", {}, el("div", { className: "composer" }, el("div", { className: "avatar", textContent: initials(author()) }),
+    el("div", { className: "field" }, input, cam, send)), attached);
+}
+
+// ───────────── Меню и окна ─────────────
+function menu(anchor, items, extra) {
+  const r = anchor.getBoundingClientRect();
+  const m = el("div", { className: "menu" });
+  if (extra) m.append(extra);
+  for (const [label, cls, fn] of items) {
+    const b = el("button", { type: "button", className: cls || "", textContent: label });
+    b.addEventListener("click", () => { close(); fn(); });
+    m.append(b);
+  }
+  const veil = el("div", { style: "position:fixed;inset:0;z-index:25" });
+  const close = () => $("layer").replaceChildren();
+  veil.addEventListener("click", close);
+  $("layer").replaceChildren(veil, m);
+  m.style.top = Math.min(r.bottom + 4, innerHeight - m.offsetHeight - 12) + "px";
+  m.style.right = Math.max(12, innerWidth - r.right) + "px";
+}
+$("flag-btn").addEventListener("click", () => {
+  const o = current;
+  const text = el("textarea", { rows: 4, maxLength: 1000, placeholder: "Что в карточке неверно? Например: сменился адрес, другой вход, объект снят с охраны." });
+  const send = el("button", { className: "btn", type: "button", textContent: "Отправить" });
+  const cancel = el("button", { className: "btn ghost", type: "button", textContent: "Отмена" });
+  const veil = el("div", { className: "veil" }, el("div", { className: "sheet" }, el("h3", { textContent: "Сообщить об ошибке" }),
+    el("div", { className: "muted", textContent: `Объект № ${o.number}. Сообщение увидит администратор.` }), text, el("div", { className: "two" }, cancel, send)));
+  const close = () => $("layer").replaceChildren();
+  cancel.addEventListener("click", close);
+  veil.addEventListener("click", (e) => { if (e.target === veil) close(); });
+  send.addEventListener("click", guard(async () => {
+    const t = text.value.trim();
+    if (!t) return;
+    send.disabled = true;
+    try {
+      await api(`/rest/v1/reports`, { method: "POST", headers: { ...jsonHeaders, Prefer: "return=minimal" }, body: JSON.stringify({ id: uuid(), object_id: o.id, text: t, author: author() }) });
+      close(); toast("Сообщение отправлено администратору");
+    } catch (e) { send.disabled = false; throw e.offline ? new Error("Нет связи — сообщение не отправлено") : e; }
+  }));
+  $("layer").replaceChildren(veil);
+  text.focus();
+});
+
+// ───────────── Правка карточки ─────────────
+let editTypes = [];
+$("edit-btn").addEventListener("click", () => {
+  const o = current;
+  $("e-number").value = o.number; $("e-name").value = o.name; $("e-address").value = o.address;
+  $("e-description").value = o.description; $("e-dgis").value = o.dgis_url || ""; $("edit-error").textContent = "";
+  editTypes = [...(o.security_types || [])];
+  const all = [...new Set([...COMMON_TYPES, ...editTypes])];
+  const draw = () => $("e-types").replaceChildren(...all.map((t) => {
+    const b = el("button", { type: "button", className: "pill" + (editTypes.includes(t) ? " on" : ""), textContent: t });
+    b.addEventListener("click", () => { editTypes = editTypes.includes(t) ? editTypes.filter((x) => x !== t) : [...editTypes, t]; draw(); });
+    return b;
+  }));
+  draw();
+  push({ edit: o.id }); show("edit");
+});
+$("edit-save").addEventListener("click", async () => {
+  const o = current, name = $("e-name").value.trim();
+  if (!name) { $("edit-error").textContent = "Укажите наименование"; return; }
+  $("edit-save").disabled = true; $("edit-save").textContent = "Сохраняю…"; $("edit-error").textContent = "";
+  try {
+    const patch = { number: $("e-number").value.trim(), name, address: $("e-address").value.trim(), description: $("e-description").value.trim(), security_types: editTypes, dgis_url: $("e-dgis").value.trim() };
+    const rows = await (await api(`/rest/v1/objects?${qs({ id: "eq." + o.id })}`, { method: "PATCH", headers: { ...jsonHeaders, Prefer: "return=representation" }, body: JSON.stringify(patch) })).json();
+    if (!rows.length) throw new Error("Недостаточно прав: править карточки могут только администраторы");
+    const data = await kv.get("data");
+    const list = (data ? data.rows : objects).map((x) => x.id === o.id ? { ...x, ...patch } : x);
+    index(list, sections); await kv.set("data", { rows: list.map(({ section, search, ...rest }) => rest), sects: sections });
+    current = null; renderList(); openDetail(o.id); toast("Карточка сохранена");
+    skipPop = true; history.back(); // убираем из истории окно правки, оставаясь в карточке
+  } catch (e) {
+    $("edit-error").textContent = e.offline ? "Нет связи — карточку можно изменить только при подключении к интернету" : e.message;
+  } finally { $("edit-save").disabled = false; $("edit-save").textContent = "Сохранить"; }
+});
+
+// ───────────── Настройки: кто на смене ─────────────
+const SHIFT_START_HOUR = 8;
+const MONTHS = ["январ", "феврал", "март", "апрел", "ма", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр"];
+const crewKey = (name) => norm(name).replace(/гбр/g, "").replace(/[^a-zа-я0-9]/g, "");
+function parseCsv(text) {
+  const rows = []; let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') quoted = false; else cell += ch; }
+    else if (ch === '"') quoted = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (ch !== "\r") cell += ch;
+  }
+  row.push(cell); rows.push(row);
+  return rows;
+}
+/** Фамилии смены для экипажей этой учётной записи; null — график не про этот день или экипаж не найден. */
+function readShift(text, now, crews) {
+  const rows = parseCsv(text), mine = new Set(crews.map(crewKey));
+  const head = rows.findIndex((r) => r.filter((c) => /гбр/i.test(c)).length >= 2);
+  if (head < 0) return null;
+  const day = new Date(now.getTime() - SHIFT_START_HOUR * 3600 * 1000);
+  for (const r of rows.slice(0, head)) for (const c of r) {
+    const m = /([а-яё]+)\s+(\d{4})/i.exec(c);
+    const month = m ? MONTHS.findIndex((x, i) => norm(m[1]).startsWith(x) && (i !== 4 || !norm(m[1]).startsWith("март"))) : -1;
+    if (month >= 0 && (month !== day.getMonth() || Number(m[2]) !== day.getFullYear())) return null;
+  }
+  const line = rows.slice(head + 1).find((r) => parseInt(r[0], 10) === day.getDate());
+  if (!line) return null;
+  const names = [];
+  rows[head].forEach((title, i) => { if (i > 0 && mine.has(crewKey(title))) names.push(...(line[i] || "").split(/\n|\s{2,}/).map((x) => x.trim()).filter(Boolean)); });
+  return names;
+}
+let shiftNames = null, shiftAt = 0;
+async function loadShift() {
+  if (!session || !profile.crews.length || Date.now() - shiftAt < 60000) return;
+  shiftAt = Date.now();
+  const csv = async () => {
+    const ok = (t) => { if (/^\s*[<{]/.test(t)) throw new Error("not csv"); return t; };
+    try { return ok(await (await api(`/functions/v1/${CFG.fn}`, { method: "POST", headers: jsonHeaders, body: JSON.stringify({ action: "schedule" }) })).text()); }
+    catch (viaFunction) {
+      const url = (await select("app_settings", { select: "value", key: "eq.schedule_url" }))[0]?.value;
+      if (!url) throw viaFunction;
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) throw viaFunction;
+      return ok(await r.text());
+    }
+  };
+  try { shiftNames = readShift(await csv(), new Date(), profile.crews); } catch (e) { shiftNames = null; }
+  renderSettings();
+}
+function greeting(h) { return h >= 5 && h <= 11 ? "Доброе утро" : h >= 12 && h <= 16 ? "Добрый день" : h >= 17 && h <= 22 ? "Добрый вечер" : "Доброй ночи"; }
+function renderSettings() {
+  if (!session) return;
+  $("hello").textContent = greeting(new Date().getHours());
+  $("who-login").textContent = session.email.split("@")[0];
+  $("crew-name").textContent = profile.crews.length ? profile.crews.map((c) => "Экипаж " + c).join(", ") : (profile.admin ? "Администратор" : "");
+  const box = $("shift"); box.replaceChildren();
+  if (shiftNames && shiftNames.length) box.append("На смене:", ...shiftNames.map((n) => el("div", { textContent: n })));
+  const at = store.get("syncedAt");
+  $("sync-info").textContent = `Объектов: ${objects.length}` + (at ? ` · сверено ${new Date(at).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}` : "");
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  $("install-hint").hidden = standalone || !/iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+function setTheme(t) {
+  document.documentElement.dataset.theme = t; store.set("theme", t);
+  document.querySelector("meta[name=theme-color]").content = t === "light" ? "#f5f5f7" : "#0b0b0c";
+  document.documentElement.style.setProperty("--logo", `url(logo_dark.png)`);
+  renderList(); if (current && screen === "detail") openDetail(current.id, true);
+}
+$("account-menu").addEventListener("click", () => {
+  const now = document.documentElement.dataset.theme;
+  const tile = (label, value) => { const b = el("button", { type: "button", className: now === value ? "on" : "", textContent: label }); b.addEventListener("click", () => { $("layer").replaceChildren(); setTheme(value); }); return b; };
+  menu($("account-menu"), [["Выйти", "danger", () => { if (confirm("Выйти из учётной записи?")) signOut(); }]],
+    el("div", {}, el("div", { className: "muted", textContent: "Оформление", style: "font-size:13px;padding:8px 10px 2px" }), el("div", { className: "themes" }, tile("Светлая", "light"), tile("Тёмная", "dark"))));
+});
+$("sync-now").addEventListener("click", guard(async () => { $("sync-now").disabled = true; try { await sync(true); await loadProfile(); toast("Данные обновлены"); } finally { $("sync-now").disabled = false; } }));
+
+// ───────────── Запуск ─────────────
+async function start() {
+  history.replaceState({ root: true }, "");
+  show("objects");
+  const data = await kv.get("data");
+  if (data) index(data.rows, data.sects);
+  renderSections(); renderList(); renderSettings();
+  refresh();
+}
+const refresh = () => { if (!session) return; sync().catch((e) => { if (!objects.length) renderList(); console.warn(e); }); loadProfile().catch(() => {}); };
+document.documentElement.dataset.theme = store.get("theme", "dark") === "light" ? "light" : "dark";
+document.querySelector("meta[name=theme-color]").content = document.documentElement.dataset.theme === "light" ? "#f5f5f7" : "#0b0b0c";
+if (session) start(); else show("login");
+setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+window.addEventListener("online", refresh);
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
