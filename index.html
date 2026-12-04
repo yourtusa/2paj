@@ -396,7 +396,8 @@ function fileUrl(bucket, name) {
 
 // ───────────── Состояние ─────────────
 let objects = [], sections = [], byId = new Map();
-let profile = store.get("profile", { name: "", crews: [], admin: false });
+let profile = store.get("profile", { name: "", crews: [], admin: false, moderator: false });
+const canEdit = () => profile.admin || profile.moderator; // карандаш: администратор и модератор
 let query = "", sectionFilter = null, shown = 0;
 const PAGE = 80;
 const SEC = { "пс": "ps", "ос": "os", "ктс": "kts", "видеонаблюдение": "vn", "вн": "vn" };
@@ -439,15 +440,18 @@ function sync(force = false) {
 
 async function loadProfile() {
   const [rows, admin] = await Promise.all([
-    select("profiles", { select: "display_name,crew_ids", user_id: "eq." + session.uid }).catch((e) => { if (e.offline) throw e; return []; }),
+    // Без отметки «Модератор» на сервере (не выполнен moderator.sql) читаем профиль по-старому.
+    select("profiles", { select: "display_name,crew_ids,moderator", user_id: "eq." + session.uid })
+      .catch((e) => { if (e.status !== 400) throw e; return select("profiles", { select: "display_name,crew_ids", user_id: "eq." + session.uid }); })
+      .catch((e) => { if (e.offline) throw e; return []; }),
     select("admins", { select: "user_id", user_id: "eq." + session.uid }).catch((e) => { if (e.offline) throw e; return []; }),
   ]);
   const ids = rows[0]?.crew_ids || [];
   const crews = ids.length ? (await selectAll("crews", { select: "id,name", order: "sort,name" }).catch(() => [])).filter((c) => ids.includes(c.id)).map((c) => c.name) : [];
-  profile = { name: rows[0]?.display_name || "", crews, admin: admin.length > 0 };
+  profile = { name: rows[0]?.display_name || "", crews, admin: admin.length > 0, moderator: rows[0]?.moderator === true };
   store.set("profile", profile);
   renderSettings();
-  $("edit-btn").hidden = !profile.admin;
+  $("edit-btn").hidden = !canEdit();
   if (screen === "settings") loadShift();
 }
 const author = () => (profile.name || profile.crews.map((c) => "Экипаж " + c).join(", ") || (session ? session.email.split("@")[0] : "")).slice(0, 60);
@@ -489,7 +493,7 @@ $("login-form").addEventListener("submit", async (e) => {
 });
 async function signOut() {
   saveSession(null); store.set("profile", null); store.set("version", null); store.set("syncedAt", null);
-  profile = { name: "", crews: [], admin: false }; objects = []; byId = new Map(); current = null; shiftNames = null; shiftAt = 0;
+  profile = { name: "", crews: [], admin: false, moderator: false }; objects = []; byId = new Map(); current = null; shiftNames = null; shiftAt = 0;
   await kv.clear();
   if ("caches" in window) caches.delete("2paj-files").catch(() => {});
   for (const u of blobUrls.values()) u.then((x) => URL.revokeObjectURL(x)).catch(() => {});
@@ -605,7 +609,7 @@ function openDetail(id, keepScroll = false) {
   );
   const link = dgisLink(o);
   $("dgis-foot").hidden = !link; if (link) $("dgis").href = link;
-  $("edit-btn").hidden = !profile.admin;
+  $("edit-btn").hidden = !canEdit();
   show("detail");
   body.scrollTop = top;
   renderNotes();
@@ -806,7 +810,7 @@ $("edit-save").addEventListener("click", async () => {
   try {
     const patch = { number: $("e-number").value.trim(), name, address: $("e-address").value.trim(), description: $("e-description").value.trim(), security_types: editTypes, dgis_url: $("e-dgis").value.trim(), photos: editPhotos };
     const rows = await (await api(`/rest/v1/objects?${qs({ id: "eq." + o.id })}`, { method: "PATCH", headers: { ...jsonHeaders, Prefer: "return=representation" }, body: JSON.stringify(patch) })).json();
-    if (!rows.length) throw new Error("Недостаточно прав: править карточки могут только администраторы");
+    if (!rows.length) throw new Error("Недостаточно прав: править карточки могут администраторы и модераторы");
     const data = await kv.get("data");
     const list = (data ? data.rows : objects).map((x) => x.id === o.id ? { ...x, ...patch } : x);
     index(list, sections); await kv.set("data", { rows: list.map(({ section, search, ...rest }) => rest), sects: sections });
@@ -885,7 +889,8 @@ function renderSettings() {
   if (!session) return;
   $("hello").textContent = greeting(new Date().getHours());
   $("who-login").textContent = session.email.split("@")[0];
-  $("crew-name").textContent = profile.crews.length ? profile.crews.map((c) => "Экипаж " + c).join(", ") : (profile.admin ? "Администратор" : "");
+  const role = profile.admin ? "Администратор" : profile.moderator ? "Модератор" : "";
+  $("crew-name").textContent = profile.crews.length ? [...(profile.moderator && !profile.admin ? ["Модератор"] : []), ...profile.crews.map((c) => "Экипаж " + c)].join(" · ") : role;
   const box = $("shift"); box.replaceChildren();
   if (shiftNames && shiftNames.length) {
     const day = new Date(Date.now() - SHIFT_START_HOUR * 3600 * 1000).toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
