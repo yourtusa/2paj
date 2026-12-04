@@ -125,6 +125,13 @@
   /* Правка */
   .form { display: grid; gap: 14px; padding: 6px 20px 20px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .e-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .e-photos .ph { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--surface); display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+  .e-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .e-photos .ph button { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; display: grid; place-items: center; }
+  .e-photos .ph svg { width: 16px; height: 16px; }
+  .e-add { display: flex; gap: 8px; margin-top: 10px; }
+  .e-add .btn { padding: 12px; font-size: 15px; }
 
   /* Настройки */
   .card { background: var(--surface); border-radius: 26px; padding: 18px 18px 20px; }
@@ -243,8 +250,15 @@
       <div><label for="e-address">Адрес</label><textarea id="e-address" rows="2" maxlength="300"></textarea></div>
       <div><label>Виды охраны</label><div class="chips" id="e-types"></div></div>
       <div><label for="e-description">Описание объекта</label><textarea id="e-description" rows="6" maxlength="5000"></textarea></div>
+      <div><label>Фото дислокации</label>
+        <div class="e-photos" id="e-photos"></div>
+        <div class="e-add">
+          <button class="btn ghost" type="button" id="e-shoot"><svg><use href="#i-camera"/></svg>Сфотографировать</button>
+          <button class="btn ghost" type="button" id="e-pick">Выбрать фото</button>
+        </div>
+      </div>
       <div><label for="e-dgis">Ссылка 2ГИС (необязательно)</label><input id="e-dgis" inputmode="url" maxlength="500" autocapitalize="none"></div>
-      <div class="muted" style="font-size:13px">Схемы объекта и сектор меняются на сайте.</div>
+      <div class="muted" style="font-size:13px">Сектор меняется на сайте.</div>
       <div class="error" id="edit-error"></div>
     </form>
   </div>
@@ -259,6 +273,8 @@
 <div id="layer"></div>
 <div id="toast" hidden></div>
 <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+<input id="e-camera" type="file" accept="image/*" capture="environment" hidden>
+<input id="e-library" type="file" accept="image/*" multiple hidden>
 
 <script>
 "use strict";
@@ -451,7 +467,11 @@ window.addEventListener("popstate", () => {
   if (skipPop) { skipPop = false; return; }
   if (!session) return show("login");
   if (!$("viewer").hidden) { $("viewer").hidden = true; return; }
-  if (screen === "edit") show("detail"); else { current = null; show("objects"); }
+  if (screen === "edit") {
+    // Вышли без сохранения: загруженные за это время фото в карточку не попали — убираем их с сервера.
+    removeSchemes(editUploaded.filter((n) => !usedElsewhere(n, null))); editUploaded = [];
+    show("detail");
+  } else { current = null; show("objects"); }
 });
 const push = (state) => history.pushState(state, "");
 
@@ -627,9 +647,9 @@ function renderNotes(problem) {
   }
 }
 /** Уменьшает снимок до 1600 пикселей по длинной стороне — как приложение, чтобы не забивать сервер. */
-async function shrink(file) {
+async function shrink(file, side = 1600) {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file));
-  const k = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const k = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
   const c = el("canvas", { width: Math.round(bitmap.width * k), height: Math.round(bitmap.height * k) });
   c.getContext("2d").drawImage(bitmap, 0, 0, c.width, c.height);
   return new Promise((res, rej) => c.toBlob((b) => b ? res(b) : rej(new Error("Не удалось обработать фото")), "image/jpeg", 0.82));
@@ -720,12 +740,56 @@ $("flag-btn").addEventListener("click", () => {
 });
 
 // ───────────── Правка карточки ─────────────
-let editTypes = [];
+let editTypes = [], editPhotos = [], editUploaded = [];
+const usedElsewhere = (name, exceptId) => objects.some((x) => x.id !== exceptId && (x.photos || []).includes(name));
+const removeSchemes = (names) => names.length ? api(`/storage/v1/object/photos`, { method: "DELETE", headers: jsonHeaders, body: JSON.stringify({ prefixes: names }) }).catch(() => {}) : Promise.resolve();
+function renderEditPhotos() {
+  $("e-photos").replaceChildren(...editPhotos.map((name) => {
+    const x = el("button", { type: "button" }, icon("close")); x.setAttribute("aria-label", "Убрать фото");
+    x.addEventListener("click", () => { editPhotos = editPhotos.filter((p) => p !== name); renderEditPhotos(); });
+    const img = el("img", { alt: "Фото дислокации" });
+    const box = el("div", { className: "ph" }, img, x);
+    fileUrl("photos", name).then((u) => { img.src = u; }).catch(() => { img.replaceWith("нет связи"); });
+    return box;
+  }));
+  if (!editPhotos.length) $("e-photos").append(el("div", { className: "muted", textContent: "Фото пока нет", style: "grid-column:1/-1;font-size:14px" }));
+}
+/** Снимки с камеры, из галереи или вставленные из буфера: уменьшаем и сразу кладём на сервер; в карточку попадут при сохранении. */
+async function addEditPhotos(files) {
+  if (!files.length || !current) return;
+  $("edit-save").disabled = true;
+  try {
+    const prefix = stripZeros($("e-number").value.trim()).replace(/[^0-9A-Za-z_-]/g, "") || "obj";
+    for (let i = 0; i < files.length; i++) {
+      toast(`Загрузка фото ${i + 1} из ${files.length}…`);
+      const blob = await shrink(files[i], 2000);
+      const name = `${prefix}_${Date.now().toString(36)}${i}.jpg`;
+      await api(`/storage/v1/object/photos/${filePath(name)}`, { method: "POST", headers: { "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blob });
+      blobUrls.set("photos/" + name, Promise.resolve(URL.createObjectURL(blob)));
+      editUploaded.push(name); editPhotos.push(name);
+      renderEditPhotos();
+    }
+    toast("Фото добавлены. Не забудьте сохранить карточку.");
+  } catch (e) {
+    throw e.offline ? new Error("Нет связи — фото не загружено") : e;
+  } finally { $("edit-save").disabled = false; }
+}
+for (const [button, input] of [["e-shoot", "e-camera"], ["e-pick", "e-library"]]) {
+  $(button).addEventListener("click", () => { $(input).value = ""; $(input).click(); });
+  $(input).addEventListener("change", guard(() => addEditPhotos([...$(input).files])));
+}
+$("edit").addEventListener("paste", guard(async (e) => {
+  const images = [...(e.clipboardData ? e.clipboardData.items : [])].filter((i) => i.kind === "file" && i.type.startsWith("image/")).map((i) => i.getAsFile()).filter(Boolean);
+  if (!images.length) return;
+  e.preventDefault();
+  await addEditPhotos(images);
+}));
 $("edit-btn").addEventListener("click", () => {
   const o = current;
   $("e-number").value = o.number; $("e-name").value = o.name; $("e-address").value = o.address;
   $("e-description").value = o.description; $("e-dgis").value = o.dgis_url || ""; $("edit-error").textContent = "";
   editTypes = [...(o.security_types || [])];
+  editPhotos = [...(o.photos || [])]; editUploaded = []; renderEditPhotos();
   const all = [...new Set([...COMMON_TYPES, ...editTypes])];
   const draw = () => $("e-types").replaceChildren(...all.map((t) => {
     const b = el("button", { type: "button", className: "pill" + (editTypes.includes(t) ? " on" : ""), textContent: t });
@@ -740,12 +804,16 @@ $("edit-save").addEventListener("click", async () => {
   if (!name) { $("edit-error").textContent = "Укажите наименование"; return; }
   $("edit-save").disabled = true; $("edit-save").textContent = "Сохраняю…"; $("edit-error").textContent = "";
   try {
-    const patch = { number: $("e-number").value.trim(), name, address: $("e-address").value.trim(), description: $("e-description").value.trim(), security_types: editTypes, dgis_url: $("e-dgis").value.trim() };
+    const patch = { number: $("e-number").value.trim(), name, address: $("e-address").value.trim(), description: $("e-description").value.trim(), security_types: editTypes, dgis_url: $("e-dgis").value.trim(), photos: editPhotos };
     const rows = await (await api(`/rest/v1/objects?${qs({ id: "eq." + o.id })}`, { method: "PATCH", headers: { ...jsonHeaders, Prefer: "return=representation" }, body: JSON.stringify(patch) })).json();
     if (!rows.length) throw new Error("Недостаточно прав: править карточки могут только администраторы");
     const data = await kv.get("data");
     const list = (data ? data.rows : objects).map((x) => x.id === o.id ? { ...x, ...patch } : x);
     index(list, sections); await kv.set("data", { rows: list.map(({ section, search, ...rest }) => rest), sects: sections });
+    // Файлы, убранные из карточки и не нужные другим объектам, стираем с сервера.
+    const gone = [...(o.photos || []), ...editUploaded].filter((n) => !editPhotos.includes(n) && !usedElsewhere(n, o.id));
+    editUploaded = []; removeSchemes(gone);
+    for (const n of gone) blobUrls.delete("photos/" + n);
     current = null; renderList(); openDetail(o.id); toast("Карточка сохранена");
     skipPop = true; history.back(); // убираем из истории окно правки, оставаясь в карточке
   } catch (e) {
