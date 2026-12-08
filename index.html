@@ -338,7 +338,7 @@
       <img class="salers on-dark" src="salers_dark.png" alt="Охранное агентство «Салерс»"><img class="salers on-light" src="salers_light.png" alt="Охранное агентство «Салерс»">
       <div class="muted" id="sync-info"></div>
       <button class="btn ghost" id="sync-now">Обновить данные</button>
-      <div class="muted" style="font-size:13px">2PAJ · веб-версия</div>
+      <div class="muted" style="font-size:13px" id="build-info">2PAJ · веб-версия</div>
     </div>
   </div>
   <nav class="tabs">
@@ -1387,6 +1387,30 @@ setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 60
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
 window.addEventListener("online", refresh);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// ───────────── Самообновление ─────────────
+// Номер должен совпадать с числом в названии кеша в sw.js («2paj-shell-vN»): по нему страница понимает, что вышла новая версия.
+const BUILD = 15;
+$("build-info").textContent = "2PAJ · веб-версия " + BUILD;
+let buildCheckedAt = 0;
+async function checkBuild() {
+  if (!location.protocol.startsWith("http") || Date.now() - buildCheckedAt < 60000) return;
+  buildCheckedAt = Date.now();
+  try {
+    const text = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();
+    const latest = Number((text.match(/2paj-shell-v(\d+)/) || [])[1]);
+    if (!latest || latest <= BUILD) return;
+    // Перезагружаемся только с главных экранов, чтобы не сбить открытую карточку или незаконченную правку,
+    // и не чаще одного раза на версию — иначе при сбое выкладки страница крутилась бы по кругу.
+    if (!["login", "objects", "lists", "journal", "settings"].includes(screen)) { buildCheckedAt = 0; return; }
+    if (sessionStorage.getItem("reloadedFor") === String(latest)) return;
+    sessionStorage.setItem("reloadedFor", String(latest));
+    location.reload();
+  } catch (e) { /* нет сети — проверим в следующий раз */ }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkBuild(); });
+setInterval(checkBuild, 5 * 60000);
+checkBuild();
 </script>
 </body>
 </html>
