@@ -65,7 +65,7 @@
   .pill { flex: none; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 500; white-space: nowrap; }
   .pill.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   .row { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
-  .row .num { font-weight: 700; font-size: 18px; min-width: 56px; }
+  .row .num { font-weight: 700; font-size: 18px; min-width: calc(var(--numw, 4) * 1ch); font-variant-numeric: tabular-nums; }
   .row .body { flex: 1; min-width: 0; }
   .row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .addr { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -688,6 +688,8 @@ function renderList() {
     $("list").append(el("div", { className: "empty", textContent: objects.length ? "Ничего не найдено" : (navigator.onLine === false ? "Нет связи — список загрузится, когда появится интернет" : "Загружаю объекты…") }));
     return;
   }
+  // Колонка номера — по самому длинному номеру в списке, чтобы между номером и названием не было пустоты.
+  $("list").style.setProperty("--numw", Math.min(8, Math.max(1, ...found.map((o) => String(o.number).length))));
   more();
 }
 function more() {
@@ -1390,7 +1392,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
 
 // ───────────── Самообновление ─────────────
 // Номер должен совпадать с числом в названии кеша в sw.js («2paj-shell-vN»): по нему страница понимает, что вышла новая версия.
-const BUILD = 15;
+const BUILD = 16;
 $("build-info").textContent = "2PAJ · веб-версия " + BUILD;
 let buildCheckedAt = 0;
 async function checkBuild() {
