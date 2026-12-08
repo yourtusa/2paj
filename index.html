@@ -944,11 +944,18 @@ function snowOn() {
   c.hidden = false; snowTimer = requestAnimationFrame(frame);
   return () => { cancelAnimationFrame(snowTimer); snowTimer = 0; c.hidden = true; ctx.clearRect(0, 0, innerWidth, innerHeight); };
 }
-let snowStop = null, snowEnd = 0;
-$("logo-2paj").addEventListener("click", () => {
-  if (snowStop) { snowStop(); snowStop = null; clearTimeout(snowEnd); return; }
+let snowStop = null, snowEnd = 0, logoTaps = 0, logoLast = 0;
+function snowStart() {
   snowStop = snowOn();
   snowEnd = setTimeout(() => { if (snowStop) { snowStop(); snowStop = null; } }, 9000);
+}
+// Три быстрых тапа подряд (пауза между тапами не больше 1,5 с) запускают снег.
+$("logo-2paj").addEventListener("click", () => {
+  if (snowStop) { snowStop(); snowStop = null; clearTimeout(snowEnd); return; }
+  const now = Date.now();
+  logoTaps = now - logoLast > 1500 ? 1 : logoTaps + 1;
+  logoLast = now;
+  if (logoTaps >= 3) { logoTaps = 0; snowStart(); }
 });
 
 // ───────────── Запуск ─────────────
