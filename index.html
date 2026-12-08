@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>2PAJ</title>
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' https://xtsmlxmxqjytmrhmaaqw.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0b0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -366,6 +368,8 @@
 
 <script>
 "use strict";
+// Страницу нельзя показывать внутри чужого сайта (защита от подмены нажатий).
+if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location = window.self.location; } catch (e) {} }
 // Веб-версия 2PAJ для айфонов: тот же справочник объектов, комментарии с фото, флажок администратору,
 // правка карточек администраторами, списки объектов с отметками. Работает с тем же сервером, что приложение и сайт; права проверяет сервер.
 const CFG = Object.assign({
@@ -667,7 +671,8 @@ function renderSections() {
 // ───────────── Карточка ─────────────
 function dgisLink(o) {
   const u = (o.dgis_url || "").trim();
-  if (u) return u.includes("://") ? u : "https://" + u;
+  // Только обычные веб-ссылки: «javascript:» и прочие схемы в поле карточки не срабатывают.
+  if (u) { const full = /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : "https://" + u; if (/^https?:\/\//i.test(full)) return full; }
   if (o.lat != null && o.lon != null) return `https://2gis.ru/geo/${o.lon},${o.lat}`;
   return o.address && o.address.trim() ? "https://2gis.ru/search/" + encodeURIComponent(o.address) : null;
 }
