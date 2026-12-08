@@ -139,6 +139,12 @@
   .top .line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .top .line h1 { margin: 0; }
   .top .line .icon-btn { background: var(--surface); color: var(--text); }
+  .jperiod { display: flex; gap: 8px; padding: 0 20px 10px; flex-wrap: wrap; }
+  .jperiod button { padding: 7px 14px; border-radius: 10px; border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .jperiod button.on { background: var(--surface); color: var(--text); border-color: transparent; font-weight: 600; }
+  .jcard .h { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; color: var(--muted); margin-bottom: 3px; }
+  .jcard .h b { font-weight: 600; color: var(--text); } .jcard .h b.ok { color: #34c759; } .jcard .h b.bad { color: #e5393a; } .jcard .h b.off { color: var(--muted); }
+  .jcard .t { font-size: 14.5px; margin-top: 3px; overflow-wrap: anywhere; }
   .lcards { display: grid; gap: 10px; padding: 4px 20px 20px; }
   .lcard { display: block; width: 100%; text-align: left; background: var(--surface); border-radius: 24px; padding: 16px 18px 17px; }
   .lcard .n { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
@@ -219,6 +225,7 @@
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.25 2.52.77-1.28-3.52-2.09V8z"/></symbol>
   <symbol id="i-checklist" viewBox="0 0 24 24"><path d="M22 7h-9v2h9zm0 8h-9v2h9zM5.54 11 2 7.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41zm0 8L2 15.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41z"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="m20.5 3-.16.03L15 5.1 9 3 3.36 4.9a.5.5 0 0 0-.36.48V20.5a.5.5 0 0 0 .5.5l.16-.03L9 18.9l6 2.1 5.64-1.9a.5.5 0 0 0 .36-.48V3.5a.5.5 0 0 0-.5-.5M15 19l-6-2.11V5l6 2.11z"/></symbol>
 </svg>
@@ -246,6 +253,7 @@
   <nav class="tabs">
     <button class="on" data-tab="objects"><svg><use href="#i-list"/></svg>Объекты</button>
     <button data-tab="lists"><svg><use href="#i-checklist"/></svg>Списки</button>
+    <button data-tab="journal"><svg><use href="#i-history"/></svg>Журнал</button>
     <button data-tab="settings"><svg><use href="#i-settings"/></svg>Настройки</button>
   </nav>
 </section>
@@ -258,6 +266,22 @@
   <nav class="tabs">
     <button data-tab="objects"><svg><use href="#i-list"/></svg>Объекты</button>
     <button class="on" data-tab="lists"><svg><use href="#i-checklist"/></svg>Списки</button>
+    <button data-tab="journal"><svg><use href="#i-history"/></svg>Журнал</button>
+    <button data-tab="settings"><svg><use href="#i-settings"/></svg>Настройки</button>
+  </nav>
+</section>
+
+<!-- Журнал сработок -->
+<section id="journal" class="screen" hidden>
+  <div class="top"><div class="line"><h1>Журнал</h1></div>
+    <div class="jperiod" id="j-period">
+      <button class="on" data-p="now">Эта смена</button><button data-p="last">Прошлая смена</button><button data-p="week">Неделя</button>
+    </div></div>
+  <div class="scroll" id="journal-body"></div>
+  <nav class="tabs">
+    <button data-tab="objects"><svg><use href="#i-list"/></svg>Объекты</button>
+    <button data-tab="lists"><svg><use href="#i-checklist"/></svg>Списки</button>
+    <button class="on" data-tab="journal"><svg><use href="#i-history"/></svg>Журнал</button>
     <button data-tab="settings"><svg><use href="#i-settings"/></svg>Настройки</button>
   </nav>
 </section>
@@ -313,6 +337,7 @@
   <nav class="tabs">
     <button data-tab="objects"><svg><use href="#i-list"/></svg>Объекты</button>
     <button data-tab="lists"><svg><use href="#i-checklist"/></svg>Списки</button>
+    <button data-tab="journal"><svg><use href="#i-history"/></svg>Журнал</button>
     <button class="on" data-tab="settings"><svg><use href="#i-settings"/></svg>Настройки</button>
   </nav>
 </section>
@@ -540,7 +565,7 @@ async function loadProfile() {
   ]);
   const ids = rows[0]?.crew_ids || [];
   const crews = ids.length ? (await selectAll("crews", { select: "id,name", order: "sort,name" }).catch(() => [])).filter((c) => ids.includes(c.id)).map((c) => c.name) : [];
-  profile = { name: rows[0]?.display_name || "", crews, admin: admin.length > 0, moderator: rows[0]?.moderator === true };
+  profile = { name: rows[0]?.display_name || "", crews, crewIds: ids, admin: admin.length > 0, moderator: rows[0]?.moderator === true };
   store.set("profile", profile);
   renderSettings();
   $("edit-btn").hidden = !canEdit();
@@ -551,7 +576,7 @@ async function loadProfile() {
 const author = () => (profile.name || profile.crews.map((c) => "Экипаж " + c).join(", ") || (session ? session.email.split("@")[0] : "")).slice(0, 60);
 
 // ───────────── Экраны ─────────────
-const SCREENS = ["login", "objects", "lists", "settings", "detail", "edit", "checklist", "list-edit"];
+const SCREENS = ["login", "objects", "lists", "journal", "settings", "detail", "edit", "checklist", "list-edit"];
 let screen = "", current = null, rootTab = "objects";
 function show(name) {
   screen = name;
@@ -562,6 +587,7 @@ document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click
   rootTab = b.dataset.tab; show(rootTab);
   if (rootTab === "settings") { renderSettings(); loadShift(); }
   if (rootTab === "lists") { renderLists(); loadLists(); }
+  if (rootTab === "journal") { renderJournal(); loadJournal(); }
 }));
 document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => history.back()));
 let skipPop = false;
@@ -579,7 +605,7 @@ window.addEventListener("popstate", (e) => {
   const s = e.state || {};
   current = null;
   if (s.list && lists.some((l) => l.id === s.list)) openList(s.list, true);
-  else { openedList = null; show(rootTab); if (rootTab === "lists") renderLists(); }
+  else { openedList = null; show(rootTab); if (rootTab === "lists") renderLists(); if (rootTab === "journal") renderJournal(); }
 });
 const push = (state) => history.pushState(state, "");
 
@@ -599,6 +625,7 @@ async function signOut() {
   saveSession(null); store.set("profile", null); store.set("version", null); store.set("syncedAt", null);
   profile = { name: "", crews: [], admin: false, moderator: false }; objects = []; byId = new Map(); current = null; shiftNames = null; shiftAt = 0;
   lists = []; listsAt = 0; listsProblem = ""; openedList = null; rootTab = "objects";
+  journal = []; journalAt = 0; journalProblem = "";
   await kv.clear();
   if ("caches" in window) caches.delete("2paj-files").catch(() => {});
   for (const u of blobUrls.values()) u.then((x) => URL.revokeObjectURL(x)).catch(() => {});
@@ -980,6 +1007,79 @@ function renderLists() {
     return card;
   })));
 }
+// ───────────── Журнал сработок ─────────────
+// Вызовы своих групп за эту смену, прошлую смену или неделю. Смена — сутки с 8:00 до 8:00.
+let journal = [], journalAt = 0, journalProblem = "", journalPeriod = "now", loadingJournal = null;
+const shiftDayOf = (ms) => { const d = new Date(ms - 8 * 3600000); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+const spanOf = (from, to) => {
+  const t = Math.max(0, Math.floor((to - from) / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60);
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(t % 60).padStart(2, "0");
+};
+function loadJournal() {
+  if (!session || Date.now() - journalAt < 15000) return Promise.resolve();
+  loadingJournal = loadingJournal || (async () => {
+    try {
+      const rows = await selectAll("alarms", {
+        select: "id,crew_id,object_id,object_number,object_name,object_address,comment,messages,created_at,accepted_at,accepted_by,arrived_at,report,cancelled_at,closed_at",
+        created_at: "gte." + new Date(Date.now() - 8 * 86400000).toISOString(), order: "created_at.desc",
+      });
+      // Сервер отдаёт группе только её вызовы; фильтр здесь — на случай, если защита на сервере ещё не обновлена.
+      journal = profile.admin || !profile.crewIds ? rows : rows.filter((a) => profile.crewIds.includes(a.crew_id));
+      journalAt = Date.now(); journalProblem = "";
+      await kv.set("journal", journal);
+    } catch (e) {
+      journalProblem = e.offline ? "Нет связи — показан журнал с прошлой загрузки" : e.status === 404 || e.status === 400 ? "Журнал ещё не подключён на сервере" : e.message;
+    }
+    if (screen === "journal") renderJournal();
+  })().finally(() => { loadingJournal = null; });
+  return loadingJournal;
+}
+function journalOutcome(a) {
+  if (a.cancelled_at) return ["Отменён", "off"];
+  if (a.closed_at) return [a.report ? "Закрыт" : "Закрыт без отчёта", "ok"];
+  if (a.report) return ["Отчёт отправлен", "ok"];
+  if (a.arrived_at) return ["На объекте", ""];
+  if (a.accepted_at) return ["В пути", ""];
+  return ["Не принят", "bad"];
+}
+function renderJournal() {
+  for (const b of $("j-period").children) b.classList.toggle("on", b.dataset.p === journalPeriod);
+  const body = $("journal-body"); body.replaceChildren();
+  if (journalProblem) body.append(el("div", { className: "muted", textContent: journalProblem, style: "font-size:13px;padding:0 20px 10px" }));
+  const today = shiftDayOf(Date.now());
+  const shown = journal.filter((a) => {
+    const day = shiftDayOf(new Date(a.created_at).getTime());
+    return journalPeriod === "now" ? day === today : journalPeriod === "last" ? day === shiftDayOf(Date.now() - 86400000) : day >= today - 7 * 86400000 - 3600000;
+  });
+  if (!shown.length) {
+    if (!journalProblem || journalAt) body.append(el("div", { className: "empty", textContent: !journalAt && !journal.length ? "Загружаю журнал…"
+      : { now: "За эту смену сработок не было", last: "За прошлую смену сработок не было", week: "За неделю сработок не было" }[journalPeriod] }));
+    return;
+  }
+  const trips = shown.filter((a) => a.arrived_at).map((a) => new Date(a.arrived_at) - new Date(a.accepted_at || a.created_at));
+  body.append(el("div", { className: "muted", style: "font-size:13.5px;padding:0 24px 8px",
+    textContent: `Сработок: ${shown.length}` + (trips.length ? ` · среднее время в пути ${spanOf(0, trips.reduce((x, y) => x + y, 0) / trips.length)}` : "") }));
+  body.append(el("div", { className: "lcards" }, ...shown.map((a) => {
+    const created = new Date(a.created_at), [state, cls] = journalOutcome(a);
+    const time = created.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    const steps = [
+      a.accepted_at ? `Принят через ${spanOf(created, new Date(a.accepted_at))}${a.accepted_by ? ` (${a.accepted_by})` : ""}` : "",
+      a.arrived_at ? `в пути ${spanOf(new Date(a.accepted_at || a.created_at), new Date(a.arrived_at))}` : "",
+    ].filter(Boolean).join(" · ");
+    const card = el("button", { className: "lcard jcard", type: "button" },
+      el("div", { className: "h" }, el("span", { textContent: journalPeriod === "week" ? created.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) + " · " + time : time }),
+        el("b", { className: cls, textContent: state })),
+      el("div", { className: "n", textContent: `№ ${a.object_number || "б/к"} · ${a.object_name}` }),
+      a.object_address ? el("div", { className: "d", textContent: a.object_address }) : null,
+      ...[a.comment, ...(a.messages || []).map((m) => m.text)].filter(Boolean).map((t) => el("div", { className: "t", textContent: "Оператор: " + t })),
+      steps ? el("div", { className: "d", textContent: steps }) : null,
+      a.report ? el("div", { className: "t", textContent: "Отчёт: " + a.report }) : null);
+    if (a.object_id && byId.has(a.object_id)) card.addEventListener("click", () => { push({ id: a.object_id }); openDetail(a.object_id); });
+    return card;
+  })));
+}
+$("j-period").addEventListener("click", (e) => { const p = e.target.dataset.p; if (p) { journalPeriod = p; renderJournal(); } });
+
 function when(iso) {
   const d = new Date(iso); if (isNaN(d)) return "";
   const time = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
@@ -1246,6 +1346,7 @@ async function start() {
   const data = await kv.get("data");
   if (data) index(data.rows, data.sects);
   lists = (await kv.get("lists")) || [];
+  journal = (await kv.get("journal")) || [];
   renderSections(); renderList(); renderSettings();
   refresh();
 }
