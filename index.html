@@ -133,6 +133,43 @@
   .e-add { display: flex; gap: 8px; margin-top: 10px; }
   .e-add .btn { padding: 12px; font-size: 15px; }
 
+  /* Списки */
+  .top .line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .top .line h1 { margin: 0; }
+  .top .line .icon-btn { background: var(--surface); color: var(--text); }
+  .lcards { display: grid; gap: 10px; padding: 4px 20px 20px; }
+  .lcard { display: block; width: 100%; text-align: left; background: var(--surface); border-radius: 24px; padding: 16px 18px 17px; }
+  .lcard .n { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+  .lcard .d { font-size: 14px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+  .prog { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .prog .track { flex: 1; height: 6px; border-radius: 3px; background: var(--raised); overflow: hidden; }
+  .prog .track i { display: block; height: 100%; border-radius: 3px; background: #34c759; }
+  .prog.full { color: #34c759; font-weight: 600; }
+  .lhead { padding: 0 20px 14px; }
+  .lhead h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .lhead .d { color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .lrow { display: flex; align-items: flex-start; gap: 4px; padding: 6px 12px 6px 8px; border-top: 1px solid var(--line); }
+  .lrow .open { flex: 1; min-width: 0; text-align: left; padding: 8px 0; }
+  .lrow .t { display: flex; gap: 8px; align-items: baseline; }
+  .lrow .t b { font-size: 17px; font-weight: 700; flex: none; }
+  .lrow .t span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lrow .addr { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lrow .by { font-size: 12.5px; color: #34c759; margin-top: 2px; }
+  .lrow.done .t, .lrow.done .addr { opacity: .55; }
+  .check { flex: none; width: 48px; height: 48px; display: grid; place-items: center; }
+  .check i { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; }
+  .check i svg { width: 18px; height: 18px; display: none; }
+  .check.on i { background: #34c759; border-color: #34c759; color: #fff; }
+  .check.on i svg { display: block; }
+  .lrow .icon-btn { width: 40px; height: 44px; }
+  .lrow .icon-btn:disabled { opacity: .25; }
+  .pos { flex: none; width: 30px; padding-top: 11px; text-align: center; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .suggest { border: 1px solid var(--line); border-radius: 16px; margin-top: 8px; overflow: hidden; }
+  .suggest button { display: flex; gap: 8px; width: 100%; text-align: left; padding: 12px 14px; border-top: 1px solid var(--line); }
+  .suggest button:first-child { border-top: 0; }
+  .suggest b { flex: none; }
+  .suggest span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+
   /* Настройки */
   .card { background: var(--surface); border-radius: 26px; padding: 18px 18px 20px; }
   .card .line { display: flex; align-items: center; gap: 8px; }
@@ -176,6 +213,11 @@
   <symbol id="i-camera" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></symbol>
+  <symbol id="i-checklist" viewBox="0 0 24 24"><path d="M22 7h-9v2h9zm0 8h-9v2h9zM5.54 11 2 7.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41zm0 8L2 15.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41z"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="m20.5 3-.16.03L15 5.1 9 3 3.36 4.9a.5.5 0 0 0-.36.48V20.5a.5.5 0 0 0 .5.5l.16-.03L9 18.9l6 2.1 5.64-1.9a.5.5 0 0 0 .36-.48V3.5a.5.5 0 0 0-.5-.5M15 19l-6-2.11V5l6 2.11z"/></symbol>
 </svg>
 
@@ -201,8 +243,50 @@
   <div class="scroll" id="list"></div>
   <nav class="tabs">
     <button class="on" data-tab="objects"><svg><use href="#i-list"/></svg>Объекты</button>
+    <button data-tab="lists"><svg><use href="#i-checklist"/></svg>Списки</button>
     <button data-tab="settings"><svg><use href="#i-settings"/></svg>Настройки</button>
   </nav>
+</section>
+
+<!-- Списки -->
+<section id="lists" class="screen" hidden>
+  <div class="top"><div class="line"><h1>Списки</h1>
+    <button class="icon-btn" id="list-new" aria-label="Новый список" hidden><svg><use href="#i-plus"/></svg></button></div></div>
+  <div class="scroll" id="lists-body"></div>
+  <nav class="tabs">
+    <button data-tab="objects"><svg><use href="#i-list"/></svg>Объекты</button>
+    <button class="on" data-tab="lists"><svg><use href="#i-checklist"/></svg>Списки</button>
+    <button data-tab="settings"><svg><use href="#i-settings"/></svg>Настройки</button>
+  </nav>
+</section>
+
+<!-- Один список -->
+<section id="checklist" class="screen" hidden>
+  <div class="bar">
+    <button class="icon-btn strong" data-back aria-label="Назад"><svg><use href="#i-back"/></svg></button>
+    <span class="grow"></span>
+    <button class="icon-btn" id="list-menu" aria-label="Действия со списком" hidden><svg><use href="#i-more"/></svg></button>
+  </div>
+  <div class="scroll" id="list-body"></div>
+</section>
+
+<!-- Составление списка (модератор, администратор) -->
+<section id="list-edit" class="screen" hidden>
+  <div class="bar"><button class="icon-btn strong" data-back aria-label="Назад"><svg><use href="#i-back"/></svg></button><div class="title" id="le-title">Новый список</div></div>
+  <div class="scroll">
+    <div class="form">
+      <div><label for="le-name">Название</label><input id="le-name" maxlength="80" placeholder="Например: Проверка КТС, район 1"></div>
+      <div><label for="le-note">Примечание (необязательно)</label><textarea id="le-note" rows="2" maxlength="500"></textarea></div>
+      <div><label for="le-add">Добавить объект</label>
+        <input id="le-add" type="search" placeholder="Номер, название или адрес" autocomplete="off" enterkeyhint="search">
+        <div class="muted" style="font-size:13px;margin-top:6px">Несколько номеров сразу — через запятую или пробел: 12, 45, 301</div>
+        <div id="le-suggest"></div>
+      </div>
+      <div><label id="le-count">Объекты по порядку</label><div id="le-items"></div></div>
+      <div class="error" id="le-error"></div>
+    </div>
+  </div>
+  <div class="foot two"><button class="btn ghost" data-back type="button">Отмена</button><button class="btn" id="le-save" type="button">Сохранить</button></div>
 </section>
 
 <!-- Настройки -->
@@ -226,6 +310,7 @@
   </div>
   <nav class="tabs">
     <button data-tab="objects"><svg><use href="#i-list"/></svg>Объекты</button>
+    <button data-tab="lists"><svg><use href="#i-checklist"/></svg>Списки</button>
     <button class="on" data-tab="settings"><svg><use href="#i-settings"/></svg>Настройки</button>
   </nav>
 </section>
@@ -282,7 +367,7 @@
 <script>
 "use strict";
 // Веб-версия 2PAJ для айфонов: тот же справочник объектов, комментарии с фото, флажок администратору,
-// правка карточек администраторами. Работает с тем же сервером, что приложение и сайт; права проверяет сервер.
+// правка карточек администраторами, списки объектов с отметками. Работает с тем же сервером, что приложение и сайт; права проверяет сервер.
 const CFG = Object.assign({
   url: "https://xtsmlxmxqjytmrhmaaqw.supabase.co",
   key: "sb_publishable_N9WNZ0YgKP_sWGMX45VseA_TxHRnPGd",
@@ -456,21 +541,27 @@ async function loadProfile() {
   renderSettings();
   $("edit-btn").hidden = !canEdit();
   if (screen === "settings") loadShift();
+  if (screen === "lists") renderLists();
+  if (screen === "checklist" && openedList) openList(openedList, true);
 }
 const author = () => (profile.name || profile.crews.map((c) => "Экипаж " + c).join(", ") || (session ? session.email.split("@")[0] : "")).slice(0, 60);
 
 // ───────────── Экраны ─────────────
-const SCREENS = ["login", "objects", "settings", "detail", "edit"];
-let screen = "", current = null;
+const SCREENS = ["login", "objects", "lists", "settings", "detail", "edit", "checklist", "list-edit"];
+let screen = "", current = null, rootTab = "objects";
 function show(name) {
   screen = name;
   for (const s of SCREENS) $(s).hidden = s !== name;
   $("layer").replaceChildren();
 }
-document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { show(b.dataset.tab); if (b.dataset.tab === "settings") { renderSettings(); loadShift(); } }));
+document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
+  rootTab = b.dataset.tab; show(rootTab);
+  if (rootTab === "settings") { renderSettings(); loadShift(); }
+  if (rootTab === "lists") { renderLists(); loadLists(); }
+}));
 document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => history.back()));
 let skipPop = false;
-window.addEventListener("popstate", () => {
+window.addEventListener("popstate", (e) => {
   if (skipPop) { skipPop = false; return; }
   if (!session) return show("login");
   if (!$("viewer").hidden) { $("viewer").hidden = true; return; }
@@ -478,7 +569,13 @@ window.addEventListener("popstate", () => {
     // Вышли без сохранения: загруженные за это время фото в карточку не попали — убираем их с сервера.
     removeSchemes(editUploaded.filter((n) => !usedElsewhere(n, null))); editUploaded = [];
     show("detail");
-  } else { current = null; show("objects"); }
+    return;
+  }
+  // Куда вернулись, говорит запись истории: карточка открывается и из общего списка, и из своего «списка».
+  const s = e.state || {};
+  current = null;
+  if (s.list && lists.some((l) => l.id === s.list)) openList(s.list, true);
+  else { openedList = null; show(rootTab); if (rootTab === "lists") renderLists(); }
 });
 const push = (state) => history.pushState(state, "");
 
@@ -497,6 +594,7 @@ $("login-form").addEventListener("submit", async (e) => {
 async function signOut() {
   saveSession(null); store.set("profile", null); store.set("version", null); store.set("syncedAt", null);
   profile = { name: "", crews: [], admin: false, moderator: false }; objects = []; byId = new Map(); current = null; shiftNames = null; shiftAt = 0;
+  lists = []; listsAt = 0; listsProblem = ""; openedList = null; rootTab = "objects";
   await kv.clear();
   if ("caches" in window) caches.delete("2paj-files").catch(() => {});
   for (const u of blobUrls.values()) u.then((x) => URL.revokeObjectURL(x)).catch(() => {});
@@ -828,6 +926,178 @@ $("edit-save").addEventListener("click", async () => {
   } finally { $("edit-save").disabled = false; $("edit-save").textContent = "Сохранить"; }
 });
 
+// ───────────── Списки ─────────────
+// Названный перечень объектов по порядку («Проверка КТС, район 1», «Развоз счетов-фактур»). Видят и отмечают
+// пункты все; составляют модераторы и администраторы; удаляют администраторы. Права проверяет сервер.
+let lists = [], listsAt = 0, listsProblem = "", openedList = null, loadingLists = null, listScroll = 0;
+const rpc = (name, args) => api(`/rest/v1/rpc/${name}`, { method: "POST", headers: jsonHeaders, body: JSON.stringify(args) });
+const doneCount = (l) => l.items.filter((i) => i.done).length;
+function loadLists(force = false) {
+  if (!session || (!force && Date.now() - listsAt < 15000)) return Promise.resolve();
+  loadingLists = loadingLists || (async () => {
+    try {
+      const [rows, items] = await Promise.all([
+        selectAll("lists", { select: "id,name,note,author,created_at", order: "created_at.desc" }),
+        selectAll("list_items", { select: "id,list_id,object_id,position,done,done_author,done_at", order: "position" }),
+      ]);
+      lists = rows.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+        .map((l) => ({ ...l, items: items.filter((i) => i.list_id === l.id).sort((a, b) => a.position - b.position) }));
+      listsAt = Date.now(); listsProblem = "";
+      await kv.set("lists", lists);
+    } catch (e) {
+      listsProblem = e.offline ? "Нет связи — показаны списки, загруженные раньше" : e.status === 404 ? "Списки ещё не подключены на сервере" : e.message;
+    }
+    if (screen === "lists") renderLists();
+    if (screen === "checklist" && openedList) { if (lists.some((l) => l.id === openedList)) openList(openedList, true); else { toast("Список удалён"); history.back(); } }
+  })().finally(() => { loadingLists = null; });
+  return loadingLists;
+}
+function progress(l) {
+  const done = doneCount(l), all = l.items.length;
+  const bar = el("i"); bar.style.width = (all ? Math.round(done / all * 100) : 0) + "%";
+  return el("div", { className: "prog" + (all && done === all ? " full" : "") }, el("div", { className: "track" }, bar),
+    all ? (done === all ? "Готово · " + all : `${done} из ${all}`) : "пусто");
+}
+function renderLists() {
+  $("list-new").hidden = !canEdit();
+  const body = $("lists-body"); body.replaceChildren();
+  if (listsProblem) body.append(el("div", { className: "muted", textContent: listsProblem, style: "font-size:13px;padding:0 20px 10px" }));
+  if (!lists.length) {
+    if (!listsProblem) body.append(el("div", { className: "empty", textContent: !listsAt ? "Загружаю списки…" : canEdit()
+      ? "Списков пока нет. Нажмите «+», чтобы составить первый: например, объекты для проверки КТС или маршрут развоза счетов-фактур."
+      : "Списков пока нет. Их составляют модераторы и администраторы." }));
+    return;
+  }
+  body.append(el("div", { className: "lcards" }, ...lists.map((l) => {
+    const card = el("button", { className: "lcard", type: "button" }, el("div", { className: "n", textContent: l.name }),
+      l.note ? el("div", { className: "d", textContent: l.note }) : null, progress(l));
+    card.addEventListener("click", () => { listScroll = 0; push({ list: l.id }); openList(l.id); });
+    return card;
+  })));
+}
+function when(iso) {
+  const d = new Date(iso); if (isNaN(d)) return "";
+  const time = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  return d.toDateString() === new Date().toDateString() ? time : d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + ", " + time;
+}
+function openList(id, keepScroll = false) {
+  const l = lists.find((x) => x.id === id);
+  if (!l) return;
+  openedList = id;
+  const body = $("list-body"), top = !keepScroll ? 0 : screen === "checklist" ? body.scrollTop : listScroll;
+  $("list-menu").hidden = !canEdit();
+  const rows = l.items.map((item) => {
+    const o = byId.get(item.object_id);
+    const check = el("button", { className: "check" + (item.done ? " on" : ""), type: "button" }, el("i", {}, icon("check")));
+    check.setAttribute("aria-label", item.done ? "Снять отметку" : "Отметить выполненным");
+    check.setAttribute("aria-pressed", String(item.done));
+    check.addEventListener("click", guard(async () => {
+      const was = { done: item.done, done_author: item.done_author, done_at: item.done_at };
+      Object.assign(item, item.done ? { done: false, done_author: "", done_at: null } : { done: true, done_author: author(), done_at: new Date().toISOString() });
+      openList(id, true);
+      try { await rpc("check_list_item", { p_item: item.id, p_done: item.done, p_author: author() }); kv.set("lists", lists); }
+      catch (e) { Object.assign(item, was); if (openedList === id && screen === "checklist") openList(id, true); throw e.offline ? new Error("Нет связи — отметка не сохранена") : e; }
+    }));
+    const open = el("button", { className: "open", type: "button" },
+      el("div", { className: "t" }, el("b", { textContent: o ? o.number : "—" }), el("span", { textContent: o ? o.name : "Объект снят или приостановлен" })),
+      o && o.address ? el("div", { className: "addr", textContent: o.address }) : null,
+      item.done ? el("div", { className: "by", textContent: ["Отметил: " + (item.done_author || "сотрудник"), when(item.done_at)].filter(Boolean).join(" · ") }) : null);
+    if (o) open.addEventListener("click", () => { listScroll = body.scrollTop; push({ id: o.id }); openDetail(o.id); }); else open.disabled = true;
+    return el("div", { className: "lrow" + (item.done ? " done" : "") }, check, open);
+  });
+  body.replaceChildren(
+    el("div", { className: "lhead" }, el("h2", { textContent: l.name }), l.note ? el("div", { className: "d", textContent: l.note }) : null,
+      progress(l), l.author ? el("div", { className: "muted", textContent: "Составил: " + l.author, style: "font-size:13px;margin-top:8px" }) : null),
+    ...(rows.length ? rows : [el("div", { className: "empty", textContent: canEdit() ? "В списке пока нет объектов. Добавьте их: три точки вверху → «Изменить список»." : "В списке пока нет объектов." })]));
+  show("checklist");
+  body.scrollTop = top;
+}
+$("list-menu").addEventListener("click", () => {
+  const l = lists.find((x) => x.id === openedList);
+  if (!l) return;
+  const items = [["Изменить список", "", () => editList(l)]];
+  if (doneCount(l)) items.push(["Сбросить отметки", "", guard(async () => {
+    if (!confirm("Снять все отметки, чтобы пройти список заново?")) return;
+    try { await rpc("reset_list", { p_id: l.id }); } catch (e) { throw e.offline ? new Error("Нет связи — отметки не сброшены") : e; }
+    await loadLists(true); toast("Отметки сброшены");
+  })]);
+  if (profile.admin) items.push(["Удалить список", "danger", guard(async () => {
+    if (!confirm(`Удалить список «${l.name}»? Вернуть его будет нельзя.`)) return;
+    try { await api(`/rest/v1/lists?${qs({ id: "eq." + l.id })}`, { method: "DELETE" }); } catch (e) { throw e.offline ? new Error("Нет связи — список не удалён") : e; }
+    lists = lists.filter((x) => x !== l); kv.set("lists", lists);
+    toast("Список удалён"); history.back();
+  })]);
+  menu($("list-menu"), items);
+});
+
+// Составление списка: название, примечание и объекты по порядку.
+let leId = null, leObjects = [];
+function editList(l) {
+  leId = l ? l.id : null; leObjects = l ? l.items.map((i) => i.object_id) : [];
+  $("le-title").textContent = l ? "Изменить список" : "Новый список";
+  $("le-name").value = l ? l.name : ""; $("le-note").value = l ? l.note : ""; $("le-add").value = ""; $("le-error").textContent = "";
+  renderListEdit(); renderSuggest();
+  push({ listEdit: true }); show("list-edit");
+  if (!l) $("le-name").focus();
+}
+$("list-new").addEventListener("click", () => editList(null));
+function renderListEdit() {
+  $("le-count").textContent = leObjects.length ? `Объекты по порядку · ${leObjects.length}` : "Объекты по порядку";
+  const move = (i, d) => { const [x] = leObjects.splice(i, 1); leObjects.splice(i + d, 0, x); renderListEdit(); };
+  $("le-items").replaceChildren(...(leObjects.length ? leObjects.map((id, i) => {
+    const o = byId.get(id);
+    const up = iconBtn("up", "Выше"), down = iconBtn("down", "Ниже"), del = iconBtn("close", "Убрать из списка");
+    up.disabled = i === 0; down.disabled = i === leObjects.length - 1;
+    up.addEventListener("click", () => move(i, -1)); down.addEventListener("click", () => move(i, 1));
+    del.addEventListener("click", () => { leObjects.splice(i, 1); renderListEdit(); renderSuggest(); });
+    return el("div", { className: "lrow" }, el("div", { className: "pos", textContent: i + 1 }), el("div", { className: "open" },
+      el("div", { className: "t" }, el("b", { textContent: o ? o.number : "—" }), el("span", { textContent: o ? o.name : "Объект снят или приостановлен" })),
+      o && o.address ? el("div", { className: "addr", textContent: o.address }) : null), up, down, del);
+  }) : [el("div", { className: "muted", textContent: "Пока пусто — найдите объект в поле выше.", style: "font-size:14px" })]));
+}
+function renderSuggest() {
+  const box = $("le-suggest"), text = $("le-add").value.trim();
+  box.replaceChildren();
+  if (!text) return;
+  const add = (ids) => { leObjects.push(...ids.filter((id) => !leObjects.includes(id))); $("le-add").value = ""; renderListEdit(); renderSuggest(); };
+  // Несколько номеров сразу: каждый ищем точно по номеру объекта.
+  const numbers = /^[\d\s,;]+$/.test(text) ? text.split(/[\s,;]+/).filter(Boolean).map(stripZeros) : [];
+  if (numbers.length > 1) {
+    const found = [], missing = [];
+    for (const n of numbers) { const o = objects.find((x) => stripZeros(String(x.number).trim()) === n); o ? found.push(o.id) : missing.push(n); }
+    const fresh = [...new Set(found)].filter((id) => !leObjects.includes(id));
+    const b = el("button", { className: "btn ghost", type: "button", textContent: fresh.length ? `Добавить объектов: ${fresh.length}` : "Все эти объекты уже в списке", style: "margin-top:8px" });
+    b.disabled = !fresh.length; b.addEventListener("click", () => add(fresh));
+    box.append(b);
+    if (missing.length) box.append(el("div", { className: "error", textContent: "Нет объектов с номерами: " + missing.join(", "), style: "margin-top:6px" }));
+    return;
+  }
+  const q = norm(text).split(" ").map(stripZeros), one = q.join(" ");
+  const rank = (o) => { const n = norm(o.number); return n === one ? 0 : n.startsWith(one) ? 1 : 2; };
+  const hits = objects.filter((o) => !leObjects.includes(o.id) && q.every((t) => o.search.includes(t)))
+    .map((o, i) => [rank(o), i, o]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 8).map((x) => x[2]);
+  if (!hits.length) { box.append(el("div", { className: "muted", textContent: "Ничего не найдено", style: "font-size:14px;margin-top:8px" })); return; }
+  box.append(el("div", { className: "suggest" }, ...hits.map((o) => {
+    const b = el("button", { type: "button" }, el("b", { textContent: o.number }), el("span", { textContent: [o.name, o.address].filter(Boolean).join(" · ") }));
+    b.addEventListener("click", () => add([o.id]));
+    return b;
+  })));
+}
+$("le-add").addEventListener("input", renderSuggest);
+$("le-save").addEventListener("click", async () => {
+  const name = $("le-name").value.trim();
+  if (!name) { $("le-error").textContent = "Укажите название списка"; return; }
+  $("le-save").disabled = true; $("le-save").textContent = "Сохраняю…"; $("le-error").textContent = "";
+  try {
+    await rpc("save_list", { p_id: leId, p_name: name, p_note: $("le-note").value.trim(), p_objects: leObjects, p_author: author() });
+    await loadLists(true);
+    toast(leId ? "Список сохранён" : "Список создан");
+    history.back();
+  } catch (e) {
+    $("le-error").textContent = e.offline ? "Нет связи — список можно сохранить только при подключении к интернету" : e.status === 404 ? "Списки ещё не подключены на сервере" : e.message;
+  } finally { $("le-save").disabled = false; $("le-save").textContent = "Сохранить"; }
+});
+
 // ───────────── Настройки: кто на смене ─────────────
 const SHIFT_START_HOUR = 8;
 const MONTHS = ["январ", "феврал", "март", "апрел", "ма", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр"];
@@ -964,10 +1234,15 @@ async function start() {
   show("objects");
   const data = await kv.get("data");
   if (data) index(data.rows, data.sects);
+  lists = (await kv.get("lists")) || [];
   renderSections(); renderList(); renderSettings();
   refresh();
 }
-const refresh = () => { if (!session) return; sync().catch((e) => { if (!objects.length) renderList(); console.warn(e); }); loadProfile().catch(() => {}); };
+const refresh = () => {
+  if (!session) return;
+  sync().catch((e) => { if (!objects.length) renderList(); console.warn(e); }); loadProfile().catch(() => {});
+  if (screen === "lists" || screen === "checklist") loadLists(); // списки сверяем, пока на них смотрят
+};
 if (navigator.standalone) {
   document.documentElement.classList.add("standalone");
   const measure = () => document.documentElement.classList.toggle("short", screen.height > screen.width && innerHeight > innerWidth && screen.height - innerHeight > 30);
