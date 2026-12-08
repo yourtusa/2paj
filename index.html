@@ -1009,6 +1009,17 @@ function openList(id, keepScroll = false) {
     el("div", { className: "lhead" }, el("h2", { textContent: l.name }), l.note ? el("div", { className: "d", textContent: l.note }) : null,
       progress(l), l.author ? el("div", { className: "muted", textContent: "Составил: " + l.author, style: "font-size:13px;margin-top:8px" }) : null),
     ...(rows.length ? rows : [el("div", { className: "empty", textContent: canEdit() ? "В списке пока нет объектов. Добавьте их: три точки вверху → «Изменить список»." : "В списке пока нет объектов." })]));
+  // Прошли маршрут — одной кнопкой снимаем все отметки, чтобы пройти его заново. Доступно всем.
+  if (doneCount(l)) {
+    const reset = el("button", { className: "btn ghost", id: "list-reset", type: "button", textContent: "Сбросить отметки" });
+    reset.addEventListener("click", guard(async () => {
+      if (!confirm(`Снять все отметки (${doneCount(l)}) в списке «${l.name}», чтобы пройти его заново?`)) return;
+      reset.disabled = true;
+      try { await rpc("reset_list", { p_id: l.id }); } catch (e) { reset.disabled = false; throw e.offline ? new Error("Нет связи — отметки не сброшены") : e; }
+      await loadLists(true); toast("Отметки сброшены");
+    }));
+    body.append(el("div", { style: "padding:18px 20px 28px;border-top:1px solid var(--line)" }, reset));
+  }
   show("checklist");
   body.scrollTop = top;
 }
@@ -1016,11 +1027,6 @@ $("list-menu").addEventListener("click", () => {
   const l = lists.find((x) => x.id === openedList);
   if (!l) return;
   const items = [["Изменить список", "", () => editList(l)]];
-  if (doneCount(l)) items.push(["Сбросить отметки", "", guard(async () => {
-    if (!confirm("Снять все отметки, чтобы пройти список заново?")) return;
-    try { await rpc("reset_list", { p_id: l.id }); } catch (e) { throw e.offline ? new Error("Нет связи — отметки не сброшены") : e; }
-    await loadLists(true); toast("Отметки сброшены");
-  })]);
   if (profile.admin) items.push(["Удалить список", "danger", guard(async () => {
     if (!confirm(`Удалить список «${l.name}»? Вернуть его будет нельзя.`)) return;
     try { await api(`/rest/v1/lists?${qs({ id: "eq." + l.id })}`, { method: "DELETE" }); } catch (e) { throw e.offline ? new Error("Нет связи — список не удалён") : e; }
