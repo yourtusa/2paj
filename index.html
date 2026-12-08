@@ -205,6 +205,13 @@
   #snow { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
   #toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; background: var(--accent); color: var(--on-accent);
     padding: 12px 18px; border-radius: 18px; font-size: 14.5px; max-width: calc(100% - 40px); text-align: center; }
+  @keyframes in-right { from { opacity: 0; transform: translateX(22px); } }
+  @keyframes in-left { from { opacity: 0; transform: translateX(-22px); } }
+  @keyframes in-fade { from { opacity: 0; } }
+  .screen.in-right > :not(.tabs) { animation: in-right .2s cubic-bezier(.2,.7,.2,1); }
+  .screen.in-left > :not(.tabs) { animation: in-left .2s cubic-bezier(.2,.7,.2,1); }
+  .screen.in-fade > :not(.tabs) { animation: in-fade .2s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .screen > * { animation: none !important; } }
   @media (min-width: 700px) { .screen { max-width: 560px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); } }
 </style>
 </head>
@@ -578,9 +585,22 @@ const author = () => (profile.name || profile.crews.map((c) => "Экипаж " +
 // ───────────── Экраны ─────────────
 const SCREENS = ["login", "objects", "lists", "journal", "settings", "detail", "edit", "checklist", "list-edit"];
 let screen = "", current = null, rootTab = "objects";
+// Порядок экранов: по нему видно, в какую сторону «едет» новый раздел.
+const ORDER = { objects: 0, lists: 1, journal: 2, settings: 3, detail: 10, checklist: 10, edit: 20, "list-edit": 20 };
 function show(name) {
+  const from = screen;
   screen = name;
   for (const s of SCREENS) $(s).hidden = s !== name;
+  const el = $(name);
+  el.classList.remove("in-right", "in-left", "in-fade");
+  if (from && from !== name) {
+    const a = ORDER[from], b = ORDER[name];
+    const kind = a === undefined || b === undefined ? "in-fade" : b > a ? "in-right" : "in-left";
+    void el.offsetWidth; // чтобы анимация запускалась заново при быстрых переключениях
+    el.classList.add(kind);
+    clearTimeout(el.animTimer);
+    el.animTimer = setTimeout(() => el.classList.remove(kind), 260);
+  }
   $("layer").replaceChildren();
 }
 document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
