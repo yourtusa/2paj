@@ -453,6 +453,7 @@ async function authRequest(grant, body) {
   } catch (e) { throw Object.assign(new Error("Нет связи с сервером"), { offline: true }); }
   if (!r.ok) throw Object.assign(new Error("auth"), { status: r.status });
   const d = await r.json();
+  if (grant === "refresh_token" && !session) throw Object.assign(new Error("auth"), { status: 401 }); // пока шло обновление, вышли
   saveSession({ access: d.access_token, refresh: d.refresh_token, expires: Date.now() + (d.expires_in || 3600) * 1000, uid: d.user.id, email: d.user.email });
 }
 let refreshing = null;
@@ -1392,7 +1393,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
 
 // ───────────── Самообновление ─────────────
 // Номер должен совпадать с числом в названии кеша в sw.js («2paj-shell-vN»): по нему страница понимает, что вышла новая версия.
-const BUILD = 16;
+const BUILD = 17;
 $("build-info").textContent = "2PAJ · веб-версия " + BUILD;
 let buildCheckedAt = 0;
 async function checkBuild() {
