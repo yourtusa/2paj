@@ -1393,7 +1393,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
 
 // ───────────── Самообновление ─────────────
 // Номер должен совпадать с числом в названии кеша в sw.js («2paj-shell-vN»): по нему страница понимает, что вышла новая версия.
-const BUILD = 17;
+const BUILD = 18;
 $("build-info").textContent = "2PAJ · веб-версия " + BUILD;
 let buildCheckedAt = 0;
 async function checkBuild() {
